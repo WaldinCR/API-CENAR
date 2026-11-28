@@ -1,0 +1,109 @@
+name: Reviewer approval gate
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  reviewer-approval:
+    name: Reviewer approval policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Evaluate the current reviewer approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          API_URL: ${{ github.api_url }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.parse
+          import urllib.request
+
+          api_url = os.environ["API_URL"].rstrip("/")
+          repository = os.environ["REPOSITORY"]
+          pr_number = os.environ["PR_NUMBER"]
+          token = os.environ["GH_TOKEN"]
+
+          def api(path):
+              request = urllib.request.Request(
+                  f"{api_url}/repos/{repository}/{path}",
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "Authorization": f"Bearer {token}",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                  },
+              )
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  return json.load(response)
+
+          def fail(message):
+              print(f"::error::{message}")
+              sys.exit(1)
+
+          if not pr_number or not pr_number.isdigit():
+              fail("Could not determine the pull request number.")
+
+          pull_request = api(f"pulls/{pr_number}")
+          head_sha = pull_request["head"]["sha"]
+          author = pull_request["user"]["login"].casefold()
+          required_reviewer = {
+              "waldincr": "walcito",
+              "danielmedinabatistas01": "waldincr",
+              "franklinjosebaez": "waldincr",
+          }.get(author)
+          if required_reviewer is None:
+              fail(f"PR author '{author}' is not authorized by this policy.")
+
+          reviews = []
+          page = 1
+          while True:
+              page_reviews = api(
+                  f"pulls/{pr_number}/reviews?"
+                  f"{urllib.parse.urlencode({'per_page': 100, 'page': page})}"
+              )
+              if not isinstance(page_reviews, list):
+                  fail("GitHub returned an invalid reviews response.")
+              reviews.extend(page_reviews)
+              if len(page_reviews) < 100:
+                  break
+              page += 1
+
+          latest_review = None
+          for review in reviews:
+              reviewer = (review.get("user") or {}).get("login", "").casefold()
+              if reviewer != required_reviewer or not review.get("submitted_at"):
+                  continue
+              if latest_review is None or (
+                  review["submitted_at"], int(review.get("id", 0))
+              ) > (
+                  latest_review["submitted_at"], int(latest_review.get("id", 0))
+              ):
+                  latest_review = review
+
+          if latest_review is None:
+              fail(f"Approval from '{required_reviewer}' is required.")
+          if latest_review.get("state", "").upper() != "APPROVED":
+              fail(
+                  f"The latest submitted review from '{required_reviewer}' "
+                  f"is {latest_review.get('state', 'unknown')}, not APPROVED."
+              )
+          if latest_review.get("commit_id") != head_sha:
+              fail(
+                  f"Approval from '{required_reviewer}' is stale; "
+                  "it must apply to the current PR head commit."
+              )
+
+          print(
+              f"Approval policy passed: current approval from "
+              f"'{required_reviewer}' applies to the PR head commit."
+          )
+          PY
