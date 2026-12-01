@@ -1,6 +1,6 @@
-const crypto = require('crypto');
+import crypto from 'crypto';
 
-function hashToken(token) {
+export function hashToken(token) {
     return crypto
         .createHash('sha256')
         .update(token)
@@ -22,33 +22,19 @@ function generateToken(durationMs) {
     return {
         token,
         hash: hashToken(token),
-        expiresAt: new Date(
-            Date.now() + durationMs
-        )
+        expiresAt: new Date(Date.now() + durationMs)
     };
 }
 
-function generateActivationToken() {
-    return generateToken(
-        24 * 60 * 60 * 1000
-    );
+export function generateActivationToken() {
+    return generateToken(24 * 60 * 60 * 1000);
 }
 
-function generateResetPasswordToken() {
-    return generateToken(
-        30 * 60 * 1000
-    );
+export function generateResetPasswordToken() {
+    return generateToken(30 * 60 * 1000);
 }
 
-function isValidToken(token) {
+export function isValidToken(token) {
     return typeof token === 'string' &&
         /^[a-f0-9]{64}$/.test(token);
 }
-
-module.exports = {
-    hashToken,
-    generateToken,
-    generateActivationToken,
-    generateResetPasswordToken,
-    isValidToken
-};

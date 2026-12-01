@@ -1,6 +1,6 @@
-const bcrypt = require('bcryptjs');
+import bcrypt from 'bcryptjs';
 
-function validatePassword(password, confirmPassword) {
+export function validatePassword(password, confirmPassword) {
     if (
         typeof password !== 'string' ||
         password.length < 8 ||
@@ -11,7 +11,6 @@ function validatePassword(password, confirmPassword) {
         );
 
         error.status = 400;
-
         throw error;
     }
 
@@ -21,16 +20,15 @@ function validatePassword(password, confirmPassword) {
         );
 
         error.status = 400;
-
         throw error;
     }
 }
 
-async function hashPassword(password) {
+export async function hashPassword(password) {
     return bcrypt.hash(password, 12);
 }
 
-async function comparePassword(password, hash) {
+export async function comparePassword(password, hash) {
     if (
         typeof password !== 'string' ||
         typeof hash !== 'string' ||
@@ -41,9 +39,3 @@ async function comparePassword(password, hash) {
 
     return bcrypt.compare(password, hash);
 }
-
-module.exports = {
-    validatePassword,
-    hashPassword,
-    comparePassword
-};

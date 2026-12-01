@@ -1,7 +1,7 @@
-const jwt = require('jsonwebtoken');
-const crypto = require('crypto');
 
-const { ROLES } = require('../models/constants');
+import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
+import { ROLES } from '../models/constants.model.js';
 
 function getSecret() {
     const secret = process.env.JWT_SECRET;
@@ -15,21 +15,20 @@ function getSecret() {
         );
 
         error.status = 500;
-
         throw error;
     }
 
     return secret;
 }
 
-function getPasswordVersion(passwordHash) {
+export function getPasswordVersion(passwordHash) {
     return crypto
         .createHmac('sha256', getSecret())
         .update(`password-version:${passwordHash}`)
         .digest('hex');
 }
 
-function generateAccessToken(user) {
+export function generateAccessToken(user) {
     if (
         !user._id ||
         !user.password ||
@@ -43,9 +42,7 @@ function generateAccessToken(user) {
     return jwt.sign(
         {
             role: user.role,
-            passwordVersion: getPasswordVersion(
-                user.password
-            )
+            passwordVersion: getPasswordVersion(user.password)
         },
         getSecret(),
         {
@@ -58,7 +55,7 @@ function generateAccessToken(user) {
     );
 }
 
-function verifyAccessToken(token) {
+export function verifyAccessToken(token) {
     return jwt.verify(
         token,
         getSecret(),
@@ -69,9 +66,3 @@ function verifyAccessToken(token) {
         }
     );
 }
-
-module.exports = {
-    generateAccessToken,
-    verifyAccessToken,
-    getPasswordVersion
-};

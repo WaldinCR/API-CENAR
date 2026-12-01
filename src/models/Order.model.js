@@ -1,6 +1,7 @@
-const { Schema, model } = require('mongoose');
-const { ORDER_STATUS } = require('./constants');
-const { toJSONPlugin } = require('./plugins');
+
+import { Schema, model } from 'mongoose';
+import { ORDER_STATUS } from './constants.model.js';
+import { toJSONPlugin } from './plugins.model.js';
 
 const orderItemSchema = new Schema({
     product: {
@@ -117,14 +118,19 @@ orderSchema.index({ client: 1, createdAt: -1 });
 orderSchema.index({ commerce: 1, createdAt: -1 });
 orderSchema.index({ delivery: 1, createdAt: -1 });
 orderSchema.index({ createdAt: -1 });
+
 orderSchema.index(
     { delivery: 1 },
     {
         unique: true,
-        partialFilterExpression: { status: ORDER_STATUS.IN_PROGRESS }
+        partialFilterExpression: {
+            status: ORDER_STATUS.IN_PROGRESS
+        }
     }
 );
 
 toJSONPlugin(orderSchema);
 
-module.exports = model('Order', orderSchema);
+const Order = model('Order', orderSchema);
+
+export default Order;

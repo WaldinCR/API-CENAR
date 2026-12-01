@@ -1,4 +1,4 @@
-const authService = require('../services/authService');
+import * as authService from '../services/authService.js';
 
 function handleError(error, res, next) {
     if ([400, 401, 403, 404, 409, 415, 422, 503]
@@ -170,7 +170,7 @@ async function resendActivation(req, res, next) {
     }
 }
 
-module.exports = {
+export {
     login,
     registerClient,
     registerDelivery,

@@ -1,6 +1,7 @@
-const { Schema, model } = require('mongoose');
-const { ROLES } = require('./constants');
-const { toJSONPlugin } = require('./plugins');
+
+import { Schema, model } from 'mongoose';
+import { ROLES } from './constants.model.js';
+import { toJSONPlugin } from './plugins.model.js';
 
 const SENSITIVE_FIELDS = [
     'password',
@@ -108,4 +109,6 @@ userSchema.index({ resetPasswordTokenHash: 1 }, { sparse: true });
 
 toJSONPlugin(userSchema, SENSITIVE_FIELDS);
 
-module.exports = model('User', userSchema);
+const User = model('User', userSchema);
+
+export default User;

@@ -1,6 +1,7 @@
-const { Schema, model } = require('mongoose');
-const { TIME_PATTERN } = require('./constants');
-const { toJSONPlugin } = require('./plugins');
+
+import { Schema, model } from 'mongoose';
+import { TIME_PATTERN } from './constants.model.js';
+import { toJSONPlugin } from './plugins.model.js';
 
 const commerceSchema = new Schema({
     user: {
@@ -47,4 +48,6 @@ commerceSchema.index({ commerceType: 1, name: 1 });
 
 toJSONPlugin(commerceSchema);
 
-module.exports = model('Commerce', commerceSchema);
+const Commerce = model('Commerce', commerceSchema);
+
+export default Commerce;

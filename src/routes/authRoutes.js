@@ -1,115 +1,86 @@
-const express = require('express');
-const rateLimit = require('express-rate-limit');
 
-const controller = require('../controllers/authController');
+import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import { body, validationResult } from 'express-validator';
+import * as controller from '../controllers/authController.js';
 
-const upload = require('../middleware/uploadMiddleware');
+const router = Router();
 
-const {
-    validateRequest
-} = require('../middleware/validationMiddleware');
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false
+});
 
-const {
-    loginValidator,
-    registerPersonValidator,
-    registerCommerceValidator,
-    confirmEmailValidator,
-    forgotPasswordValidator,
-    resetPasswordValidator
-} = require('../validators/authValidator');
+const loginValidator = [
+    body('identifier')
+        .trim()
+        .notEmpty()
+        .withMessage('El usuario o correo es requerido'),
 
-const router = express.Router();
+    body('password')
+        .notEmpty()
+        .withMessage('La contrasena es requerida'),
 
-function createLimiter(limit) {
-    return rateLimit({
-        windowMs: 15 * 60 * 1000,
-        limit,
-        standardHeaders: true,
-        legacyHeaders: false,
+    (req, res, next) => {
+        const errors = validationResult(req);
 
-        handler: (req, res) => {
-            return res.status(429).json({
-                message: 'Demasiadas solicitudes. Intente nuevamente mas tarde.'
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                message: 'Datos de entrada no validos.',
+                errors: errors.array()
             });
         }
-    });
-}
 
-const loginLimiter = createLimiter(10);
-const registrationLimiter = createLimiter(10);
-const recoveryLimiter = createLimiter(5);
-const confirmationLimiter = createLimiter(20);
+        next();
+    }
+];
 
+/**
+ * @swagger
+ * tags:
+ *   name: Authentication
+ *   description: Autenticacion de usuarios
+ */
+
+/**
+ * @swagger
+ * /api/auth/login:
+ *   post:
+ *     summary: Iniciar sesion
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - identifier
+ *               - password
+ *             properties:
+ *               identifier:
+ *                 type: string
+ *                 example: usuario@email.com
+ *               password:
+ *                 type: string
+ *                 example: MiPassword123
+ *     responses:
+ *       200:
+ *         description: Autenticacion exitosa
+ *       400:
+ *         description: Datos incorrectos
+ *       401:
+ *         description: Credenciales incorrectas
+ *       403:
+ *         description: Cuenta inactiva
+ */
 router.post(
     '/login',
     loginLimiter,
     loginValidator,
-    validateRequest,
     controller.login
 );
 
-router.post(
-    '/register/client',
-    registrationLimiter,
-    upload.single('photo'),
-    registerPersonValidator,
-    validateRequest,
-    controller.registerClient
-);
-
-router.post(
-    '/register/delivery',
-    registrationLimiter,
-    upload.single('photo'),
-    registerPersonValidator,
-    validateRequest,
-    controller.registerDelivery
-);
-
-router.post(
-    '/register/commerce',
-    registrationLimiter,
-    upload.single('logo'),
-    registerCommerceValidator,
-    validateRequest,
-    controller.registerCommerce
-);
-
-router.get(
-    '/commerce-types',
-    controller.getCommerceTypes
-);
-
-router.post(
-    '/confirm-email',
-    confirmationLimiter,
-    confirmEmailValidator,
-    validateRequest,
-    controller.confirmEmail
-);
-
-router.post(
-    '/forgot-password',
-    recoveryLimiter,
-    forgotPasswordValidator,
-    validateRequest,
-    controller.forgotPassword
-);
-
-router.post(
-    '/reset-password',
-    recoveryLimiter,
-    resetPasswordValidator,
-    validateRequest,
-    controller.resetPassword
-);
-
-router.post(
-    '/resend-activation',
-    recoveryLimiter,
-    forgotPasswordValidator,
-    validateRequest,
-    controller.resendActivation
-);
-
-module.exports = router;
+export default router;

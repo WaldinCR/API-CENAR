@@ -1,15 +1,16 @@
-const mongoose = require('mongoose');
 
-const {
+import mongoose from 'mongoose';
+
+import {
     User,
     Commerce,
     ROLES
-} = require('../models');
+} from '../models/index.model.js';
 
-const {
+import {
     verifyAccessToken,
     getPasswordVersion
-} = require('../services/jwtService');
+} from '../services/jwtService.js';
 
 function unauthorized(res, message) {
     res.set('WWW-Authenticate', 'Bearer');
@@ -19,7 +20,7 @@ function unauthorized(res, message) {
     });
 }
 
-async function authenticate(req, res, next) {
+export async function authenticate(req, res, next) {
     const authorization = req.headers.authorization;
 
     if (typeof authorization !== 'string') {
@@ -44,7 +45,6 @@ async function authenticate(req, res, next) {
 
     try {
         payload = verifyAccessToken(match[1]);
-
     } catch (error) {
         if (error.status === 500) {
             return next(error);
@@ -133,7 +133,7 @@ async function authenticate(req, res, next) {
     }
 }
 
-function requireRole(...roles) {
+export function requireRole(...roles) {
     return (req, res, next) => {
         if (!req.user?.id) {
             return unauthorized(
@@ -151,8 +151,3 @@ function requireRole(...roles) {
         return next();
     };
 }
-
-module.exports = {
-    authenticate,
-    requireRole
-};
