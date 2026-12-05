@@ -9,7 +9,19 @@ import {
     updateAddressValidator
 } from "../validators/address.validator.js";
 
+import {
+    authenticate,
+    requireRole
+} from "../middleware/authMiddleware.js";
+
+import { ROLES } from "../models/index.model.js"
+
 const router = Router();
+
+router.use(
+    authenticate,
+    requireRole(ROLES.CLIENT)
+);
 
 // GET /api/addresses
 router.get("/", addressController.getAll);

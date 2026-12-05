@@ -1,9 +1,10 @@
-const multer = require('multer');
+
+import multer from "multer";
 
 const allowedTypes = new Set([
-    'image/jpeg',
-    'image/png',
-    'image/webp'
+    "image/jpeg",
+    "image/png",
+    "image/webp"
 ]);
 
 const upload = multer({
@@ -19,7 +20,7 @@ const upload = multer({
     fileFilter(req, file, callback) {
         if (!allowedTypes.has(file.mimetype)) {
             const error = new Error(
-                'Solo se permiten imagenes JPG, PNG y WEBP.'
+                "Solo se permiten imagenes JPG, PNG y WEBP."
             );
 
             error.status = 415;
@@ -38,21 +39,21 @@ function single(field) {
                 return next();
             }
 
-            if (error.code === 'LIMIT_FILE_SIZE') {
+            if (error.code === "LIMIT_FILE_SIZE") {
                 return res.status(413).json({
-                    message: 'La imagen no puede superar 5 MB.'
+                    message: "La imagen no puede superar 5 MB."
                 });
             }
 
             return res.status(error.status || 400).json({
                 message: error instanceof multer.MulterError
-                    ? 'Archivo o formulario no valido.'
-                    : 'Formato de imagen no permitido.'
+                    ? "Archivo o formulario no valido."
+                    : "Formato de imagen no permitido."
             });
         });
     };
 }
 
-module.exports = {
+export {
     single
 };

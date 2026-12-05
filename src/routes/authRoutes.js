@@ -1,86 +1,227 @@
 
-import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
-import { body, validationResult } from 'express-validator';
-import * as controller from '../controllers/authController.js';
+import express from "express";
+import { rateLimit } from "express-rate-limit";
 
-const router = Router();
+import * as controller from "../controllers/authController.js";
 
-const loginLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 10,
-    standardHeaders: true,
-    legacyHeaders: false
-});
+import { single } from "../middleware/uploadMiddleware.js";
 
-const loginValidator = [
-    body('identifier')
-        .trim()
-        .notEmpty()
-        .withMessage('El usuario o correo es requerido'),
+import { validateRequest } from "../middleware/validationMiddleware.js";
 
-    body('password')
-        .notEmpty()
-        .withMessage('La contrasena es requerida'),
+import {
+    loginValidator,
+    registerPersonValidator,
+    registerCommerceValidator,
+    confirmEmailValidator,
+    forgotPasswordValidator,
+    resetPasswordValidator
+} from "../validators/authValidator.js";
 
-    (req, res, next) => {
-        const errors = validationResult(req);
+const router = express.Router();
 
-        if (!errors.isEmpty()) {
-            return res.status(400).json({
-                message: 'Datos de entrada no validos.',
-                errors: errors.array()
+function createLimiter(limit) {
+    return rateLimit({
+        windowMs: 15 * 60 * 1000,
+        limit,
+        standardHeaders: true,
+        legacyHeaders: false,
+
+        handler: (req, res) => {
+            return res.status(429).json({
+                message: "Demasiadas solicitudes. Intente nuevamente mas tarde."
             });
         }
+    });
+}
 
-        next();
-    }
-];
+const loginLimiter = createLimiter(10);
+const registrationLimiter = createLimiter(10);
+const recoveryLimiter = createLimiter(5);
+const confirmationLimiter = createLimiter(20);
 
 /**
  * @swagger
  * tags:
- *   name: Authentication
- *   description: Autenticacion de usuarios
+ *   - name: Auth
+ *     description: Autenticación y gestión de cuentas
  */
 
+// Iniciar sesión
+router.post(
+    "/login",
+    loginLimiter,
+    loginValidator,
+    validateRequest,
+    controller.login
+);
 /**
  * @swagger
  * /api/auth/login:
  *   post:
- *     summary: Iniciar sesion
- *     tags: [Authentication]
+ *     tags: [Auth]
+ *     summary: Iniciar sesión
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
- *             required:
- *               - identifier
- *               - password
- *             properties:
- *               identifier:
- *                 type: string
- *                 example: usuario@email.com
- *               password:
- *                 type: string
- *                 example: MiPassword123
  *     responses:
  *       200:
- *         description: Autenticacion exitosa
+ *         description: Inicio de sesión exitoso
  *       400:
- *         description: Datos incorrectos
+ *         description: Datos inválidos
  *       401:
  *         description: Credenciales incorrectas
- *       403:
- *         description: Cuenta inactiva
+ *       429:
+ *         description: Demasiadas solicitudes
  */
+
+// Registrar cliente
 router.post(
-    '/login',
-    loginLimiter,
-    loginValidator,
-    controller.login
+    "/register/client",
+    registrationLimiter,
+    single("photo"),
+    registerPersonValidator,
+    validateRequest,
+    controller.registerClient
+);
+/**
+ * @swagger
+ * /api/auth/register/client:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Registrar cliente
+ *     responses:
+ *       201:
+ *         description: Cliente registrado
+ *       400:
+ *         description: Datos inválidos
+ */
+
+// Registrar delivery
+router.post(
+    "/register/delivery",
+    registrationLimiter,
+    single("photo"),
+    registerPersonValidator,
+    validateRequest,
+    controller.registerDelivery
+);
+/**
+ * @swagger
+ * /api/auth/register/delivery:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Registrar repartidor
+ *     responses:
+ *       201:
+ *         description: Repartidor registrado
+ *       400:
+ *         description: Datos inválidos
+ */
+
+// Registrar comercio
+router.post(
+    "/register/commerce",
+    registrationLimiter,
+    single("logo"),
+    registerCommerceValidator,
+    validateRequest,
+    controller.registerCommerce
+);
+/**
+ * @swagger
+ * /api/auth/register/commerce:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Registrar comercio
+ *     responses:
+ *       201:
+ *         description: Comercio registrado
+ *       400:
+ *         description: Datos inválidos
+ */
+// Consultar tipos de comercio
+router.get(
+    "/commerce-types",
+    controller.getCommerceTypes
+);
+/**
+ * @swagger
+ * /api/auth/confirm-email:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Confirmar correo electrónico
+ *     responses:
+ *       200:
+ *         description: Correo confirmado
+ *       400:
+ *         description: Token inválido o expirado
+ */
+// Confirmar correo
+router.post(
+    "/confirm-email",
+    confirmationLimiter,
+    confirmEmailValidator,
+    validateRequest,
+    controller.confirmEmail
+);
+/**
+ * @swagger
+ * /api/auth/forgot-password:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Solicitar recuperación de contraseña
+ *     responses:
+ *       200:
+ *         description: Solicitud procesada
+ */
+// Recuperar contraseña
+router.post(
+    "/forgot-password",
+    recoveryLimiter,
+    forgotPasswordValidator,
+    validateRequest,
+    controller.forgotPassword
+);
+/**
+ * @swagger
+ * /api/auth/reset-password:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Restablecer contraseña
+ *     responses:
+ *       200:
+ *         description: Contraseña actualizada
+ *       400:
+ *         description: Token inválido o expirado
+ */
+// Restablecer contraseña
+router.post(
+    "/reset-password",
+    recoveryLimiter,
+    resetPasswordValidator,
+    validateRequest,
+    controller.resetPassword
+);
+/**
+ * @swagger
+ * /api/auth/resend-activation:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Reenviar activación de cuenta
+ *     responses:
+ *       200:
+ *         description: Solicitud procesada
+ */
+// Reenviar activación
+router.post(
+    "/resend-activation",
+    recoveryLimiter,
+    forgotPasswordValidator,
+    validateRequest,
+    controller.resendActivation
 );
 
 export default router;

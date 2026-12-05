@@ -1,13 +1,14 @@
-const {
+
+import {
     User,
     Configuration,
     ROLES
-} = require('../models');
+} from "../models/index.model.js";
 
-const {
+import {
     hashPassword,
     validatePassword
-} = require('../services/passwordService');
+} from "../services/passwordService.js";
 
 async function seedAdmin() {
     const existingAdmin = await User.findOne({
@@ -17,7 +18,7 @@ async function seedAdmin() {
 
     if (existingAdmin) {
         console.log(
-            'El administrador predeterminado ya existe.'
+            "El administrador predeterminado ya existe."
         );
 
         return;
@@ -25,62 +26,57 @@ async function seedAdmin() {
 
     const password = process.env.SEED_ADMIN_PASSWORD;
 
-    validatePassword(
-        password,
-        password
-    );
+    validatePassword(password, password);
 
     const userName =
-        process.env.SEED_ADMIN_USERNAME || 'admin';
+        process.env.SEED_ADMIN_USERNAME || "admin";
 
     const email = (
         process.env.SEED_ADMIN_EMAIL ||
-        'admin@example.test'
+        "admin@example.test"
     ).trim().toLowerCase();
 
-    const hashedPassword = await hashPassword(
-        password
-    );
+    const hashedPassword = await hashPassword(password);
 
     await User.create({
-        firstName: 'Administrador',
-        lastName: 'Principal',
+        firstName: "Administrador",
+        lastName: "Principal",
         userName,
         email,
         password: hashedPassword,
-        phone: process.env.SEED_ADMIN_PHONE || '8095550100',
+        phone: process.env.SEED_ADMIN_PHONE || "8095550100",
         role: ROLES.ADMIN,
         isActive: true,
         isDefault: true
     });
 
     console.log(
-        'Administrador predeterminado creado.'
+        "Administrador predeterminado creado."
     );
 }
 
 async function seedConfiguration() {
     await Configuration.findOneAndUpdate(
         {
-            key: 'ITBIS'
+            key: "ITBIS"
         },
         {
             $setOnInsert: {
-                key: 'ITBIS',
-                value: '18',
-                type: 'number',
-                description: 'Porcentaje de ITBIS aplicado a los pedidos.'
+                key: "ITBIS",
+                value: "18",
+                type: "number",
+                description: "Porcentaje de ITBIS aplicado a los pedidos."
             }
         },
         {
             upsert: true,
-            returnDocument: 'after',
+            returnDocument: "after",
             runValidators: true
         }
     );
 
     console.log(
-        'Configuracion inicial verificada.'
+        "Configuracion inicial verificada."
     );
 }
 
@@ -89,11 +85,11 @@ async function runSeed() {
     await seedConfiguration();
 
     console.log(
-        'Configuracion inicial completada.'
+        "Configuracion inicial completada."
     );
 }
 
-module.exports = {
+export {
     seedAdmin,
     seedConfiguration,
     runSeed

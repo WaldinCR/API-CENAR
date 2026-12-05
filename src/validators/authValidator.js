@@ -1,49 +1,48 @@
-const { body } = require('express-validator');
 
-const {
-    TIME_PATTERN
-} = require('../models/constants');
+import { body } from "express-validator";
+
+import { TIME_PATTERN } from "../models/constants.model.js";
 
 function identifierValidator() {
-    return body('identifier')
+    return body("identifier")
         .isString()
-        .withMessage('El correo o usuario es requerido.')
+        .withMessage("El correo o usuario es requerido.")
         .bail()
         .trim()
         .isLength({ min: 1, max: 254 })
-        .withMessage('Ingrese un correo o usuario valido.');
+        .withMessage("Ingrese un correo o usuario valido.");
 }
 
 function passwordValidators() {
     return [
-        body('password')
+        body("password")
             .isString()
-            .withMessage('La contrasena es requerida.')
+            .withMessage("La contrasena es requerida.")
             .bail()
             .isLength({ min: 8, max: 72 })
-            .withMessage('La contrasena debe tener entre 8 y 72 caracteres.')
+            .withMessage("La contrasena debe tener entre 8 y 72 caracteres.")
             .bail()
             .custom(value => {
-                if (Buffer.byteLength(value, 'utf8') > 72) {
+                if (Buffer.byteLength(value, "utf8") > 72) {
                     throw new Error(
-                        'La contrasena no puede superar 72 bytes.'
+                        "La contrasena no puede superar 72 bytes."
                     );
                 }
 
                 return true;
             }),
 
-        body('confirmPassword')
+        body("confirmPassword")
             .isString()
-            .withMessage('Debe confirmar la contrasena.')
+            .withMessage("Debe confirmar la contrasena.")
             .bail()
             .notEmpty()
-            .withMessage('Debe confirmar la contrasena.')
+            .withMessage("Debe confirmar la contrasena.")
             .bail()
             .custom((value, { req }) => {
                 if (value !== req.body.password) {
                     throw new Error(
-                        'Las contrasenas no coinciden.'
+                        "Las contrasenas no coinciden."
                     );
                 }
 
@@ -54,34 +53,34 @@ function passwordValidators() {
 
 function commonRegistrationValidators() {
     return [
-        body('userName')
+        body("userName")
             .isString()
             .bail()
             .trim()
             .matches(/^[a-zA-Z0-9._-]{3,50}$/)
-            .withMessage('Ingrese un nombre de usuario valido.'),
+            .withMessage("Ingrese un nombre de usuario valido."),
 
-        body('email')
+        body("email")
             .isString()
             .bail()
             .trim()
             .isEmail()
-            .withMessage('Ingrese un correo valido.')
+            .withMessage("Ingrese un correo valido.")
             .bail()
             .isLength({ max: 254 })
-            .withMessage('El correo es demasiado largo.'),
+            .withMessage("El correo es demasiado largo."),
 
-        body('phone')
+        body("phone")
             .isString()
             .bail()
             .trim()
             .matches(/^\+?[\d\s()-]{7,20}$/)
-            .withMessage('Ingrese un telefono valido.')
+            .withMessage("Ingrese un telefono valido.")
             .bail()
             .custom(value => {
-                if (value.replace(/\D/g, '').length < 7) {
+                if (value.replace(/\D/g, "").length < 7) {
                     throw new Error(
-                        'Ingrese un telefono valido.'
+                        "Ingrese un telefono valido."
                     );
                 }
 
@@ -95,40 +94,40 @@ function commonRegistrationValidators() {
 const loginValidator = [
     identifierValidator(),
 
-    body('password')
+    body("password")
         .isString()
-        .withMessage('La contrasena es requerida.')
+        .withMessage("La contrasena es requerida.")
         .bail()
         .notEmpty()
-        .withMessage('La contrasena es requerida.')
+        .withMessage("La contrasena es requerida.")
         .bail()
         .custom(value =>
-            Buffer.byteLength(value, 'utf8') <= 72
+            Buffer.byteLength(value, "utf8") <= 72
         )
-        .withMessage('La contrasena no es valida.')
+        .withMessage("La contrasena no es valida.")
 ];
 
 const registerPersonValidator = [
-    body('firstName')
+    body("firstName")
         .isString()
         .bail()
         .trim()
         .isLength({ min: 1, max: 80 })
-        .withMessage('Ingrese un nombre valido.'),
+        .withMessage("Ingrese un nombre valido."),
 
-    body('lastName')
+    body("lastName")
         .isString()
         .bail()
         .trim()
         .isLength({ min: 1, max: 80 })
-        .withMessage('Ingrese un apellido valido.'),
+        .withMessage("Ingrese un apellido valido."),
 
     ...commonRegistrationValidators(),
 
     body().custom((value, { req }) => {
         if (!req.file) {
             throw new Error(
-                'La foto de perfil es requerida.'
+                "La foto de perfil es requerida."
             );
         }
 
@@ -137,37 +136,37 @@ const registerPersonValidator = [
 ];
 
 const registerCommerceValidator = [
-    body('name')
+    body("name")
         .isString()
         .bail()
         .trim()
         .isLength({ min: 1, max: 120 })
-        .withMessage('Ingrese un nombre de comercio valido.'),
+        .withMessage("Ingrese un nombre de comercio valido."),
 
-    body('commerceTypeId')
+    body("commerceTypeId")
         .isString()
         .bail()
         .isMongoId()
-        .withMessage('Seleccione un tipo de comercio valido.'),
+        .withMessage("Seleccione un tipo de comercio valido."),
 
-    body('openingTime')
+    body("openingTime")
         .isString()
         .bail()
         .matches(TIME_PATTERN)
-        .withMessage('Ingrese una hora de apertura valida.'),
+        .withMessage("Ingrese una hora de apertura valida."),
 
-    body('closingTime')
+    body("closingTime")
         .isString()
         .bail()
         .matches(TIME_PATTERN)
-        .withMessage('Ingrese una hora de cierre valida.'),
+        .withMessage("Ingrese una hora de cierre valida."),
 
     ...commonRegistrationValidators(),
 
     body().custom((value, { req }) => {
         if (!req.file) {
             throw new Error(
-                'El logo del comercio es requerido.'
+                "El logo del comercio es requerido."
             );
         }
 
@@ -176,11 +175,11 @@ const registerCommerceValidator = [
 ];
 
 const confirmEmailValidator = [
-    body('token')
+    body("token")
         .isString()
         .bail()
         .matches(/^[a-f0-9]{64}$/)
-        .withMessage('El token de activacion no es valido.')
+        .withMessage("El token de activacion no es valido.")
 ];
 
 const forgotPasswordValidator = [
@@ -188,16 +187,16 @@ const forgotPasswordValidator = [
 ];
 
 const resetPasswordValidator = [
-    body('token')
+    body("token")
         .isString()
         .bail()
         .matches(/^[a-f0-9]{64}$/)
-        .withMessage('El token de recuperacion no es valido.'),
+        .withMessage("El token de recuperacion no es valido."),
 
     ...passwordValidators()
 ];
 
-module.exports = {
+export {
     loginValidator,
     registerPersonValidator,
     registerCommerceValidator,

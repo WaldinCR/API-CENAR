@@ -10,7 +10,21 @@ import {
     updateConfigurationValidator
 } from "../validators/configuration.validator.js";
 
+import {
+    authenticate,
+    requireRole
+} from "../middleware/authMiddleware.js";
+
+import { ROLES } from "../models/constants.model.js";
+
+
+
 const router = Router();
+
+router.use(
+    authenticate,
+    requireRole(ROLES.ADMIN)
+);
 
 /**
  * @swagger

@@ -1,53 +1,83 @@
-const express = require('express');
 
-const controller = require(
-    '../controllers/accountController'
-);
+import { Router } from "express";
 
-const {
+import * as controller from "../controllers/accountController.js";
+
+import {
     authenticate,
     requireRole
-} = require('../middleware/authMiddleware');
+} from "../middleware/authMiddleware.js";
 
-const {
-    validateRequest
-} = require('../middleware/validationMiddleware');
+import { validateRequest } from "../middleware/validationMiddleware.js";
 
-const {
+import {
     updateAccountValidator
-} = require('../validators/accountValidator');
+} from "../validators/accountValidator.js";
 
-const {
-    ROLES
-} = require('../models/constants');
+import { ROLES } from "../models/constants.model.js";
 
-const upload = require(
-    '../middleware/uploadMiddleware'
-);
+import { single } from "../middleware/uploadMiddleware.js";
 
-const router = express.Router();
+const router = Router();
 
 function uploadProfileImage(req, res, next) {
     const field = req.user.role === ROLES.COMMERCE
-        ? 'logo'
-        : 'photo';
+        ? "logo"
+        : "photo";
 
-    return upload.single(field)(
-        req,
-        res,
-        next
-    );
+    return single(field)(req, res, next);
 }
 
 router.use(authenticate);
 
+/**
+ * @swagger
+ * tags:
+ *   - name: Account
+ *     description: Gestión de la cuenta del usuario autenticado
+ */
+
 router.get(
-    '/me',
+    "/me",
     controller.getAccount
 );
-
+/**
+ * @swagger
+ * /api/account/me:
+ *   get:
+ *     tags: [Account]
+ *     summary: Obtener información de la cuenta autenticada
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Información de la cuenta obtenida
+ *       401:
+ *         description: No autenticado
+ *
+ *   patch:
+ *     tags: [Account]
+ *     summary: Actualizar información de la cuenta
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *     responses:
+ *       200:
+ *         description: Cuenta actualizada
+ *       400:
+ *         description: Datos inválidos
+ *       401:
+ *         description: No autenticado
+ *       403:
+ *         description: Rol no autorizado
+ */
 router.patch(
-    '/me',
+    "/me",
     requireRole(
         ROLES.CLIENT,
         ROLES.DELIVERY,
@@ -59,4 +89,4 @@ router.patch(
     controller.updateAccount
 );
 
-module.exports = router;
+export default router;

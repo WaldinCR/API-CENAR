@@ -1,18 +1,36 @@
 
 import { Router } from "express";
+
 import authRoutes from "./authRoutes.js";
+import accountRoutes from "./accountRoutes.js";
+import adminDashboardRoutes from "./adminDashboardRoutes.js";
+import adminUsersRoutes from "./adminUsersRoutes.js";
+
 import addressRoutes from "./address.routes.js";
-import configurationRoutes from "./Configuration.routes.js";
-import { authenticate, requireRole } from "../middleware/authMiddleware.js";
-import { ROLES } from "../models/index.model.js";
+import configurationRoutes from "./configuration.routes.js";
+import commerceCatalogRoutes from "./commerce-catalog.routes.js";
+import favoriteRoutes from "./favorite.routes.js";
+import orderRoutes from "./Order.routes.js";
 
 const router = Router();
 
-// Rutas públicas
+// Authentication
 router.use("/auth", authRoutes);
 
-// Rutas protegidas
-router.use("/addresses", authenticate, requireRole(ROLES.CLIENT), addressRoutes);
+// User account
+router.use("/account", accountRoutes);
+
+// Administration
+router.use("/admin/dashboard", adminDashboardRoutes);
+router.use("/admin/users", adminUsersRoutes);
+
+// Other modules
+router.use("/addresses", addressRoutes);
 router.use("/configurations", configurationRoutes);
+router.use("/orders", orderRoutes);
+router.use("/favorites", favoriteRoutes);
+
+// Commerce catalog
+router.use("/commerce-catalog", commerceCatalogRoutes);
 
 export default router;
