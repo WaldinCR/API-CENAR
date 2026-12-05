@@ -46,7 +46,8 @@ Los roles son un enum en `User.role`. El seed (#6) crea el admin por defecto con
 4. **Historial de pedidos:** `Order.items` guarda nombre, precio e imagen del producto al momento de la compra, y `deliveryAddress` guarda una copia de la dirección. Así el pedido no cambia si luego se edita o elimina el producto o la dirección. `productCount` es un virtual (suma de cantidades).
 5. **Importes:** subtotal, ITBIS y total se calculan y se guardan al crear el pedido, con el ITBIS vigente en ese momento (`itbisPercentage`). Los detalles de cálculo y redondeo se acuerdan en #20.
 6. **Borrado:**
-   - CommerceType: borrado físico en cascada de sus comercios y todo lo asociado (usuarios Commerce, categorías, productos, pedidos y favoritos). Se implementa en el servicio de #18.
+   - CommerceType: borrado físico en cascada de sus comercios y todo lo asociado (usuarios Commerce, categorías, productos, pedidos y favoritos) y de sus imágenes. Los deliveries con un pedido en curso de esos comercios vuelven a quedar disponibles. El tipo se borra al final: si algo falla a mitad, la API responde 500 y repetir el DELETE completa el borrado (`DELETE /api/admin/commerce-types/{id}`, #18).
+   - Product: se puede eliminar aunque tenga pedidos (punto 4). Su imagen solo se borra si ningún pedido la usa.
    - Category: al eliminarla se eliminan sus productos. Los pedidos no se afectan por el punto 4.
    - Address: se puede eliminar aunque tenga pedidos (punto 4).
 7. **Direcciones:** se usa el formato del PDF de la API (`label`, `street`, `sector`, `city`, `reference`) en lugar de nombre y descripción.
