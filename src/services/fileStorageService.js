@@ -1,6 +1,10 @@
-const crypto = require('crypto');
-const fs = require('fs/promises');
-const path = require('path');
+import crypto from 'crypto';
+import fs from 'fs/promises';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const UPLOADS_DIR = path.resolve(
     process.env.UPLOADS_DIR ||
@@ -31,14 +35,13 @@ const signatures = {
     }
 };
 
-async function saveImage(file, folder) {
+export async function saveImage(file, folder) {
     if (!file || !Buffer.isBuffer(file.buffer)) {
         const error = new Error(
             'Debe seleccionar una imagen.'
         );
 
         error.status = 400;
-
         throw error;
     }
 
@@ -50,7 +53,6 @@ async function saveImage(file, folder) {
         );
 
         error.status = 415;
-
         throw error;
     }
 
@@ -58,17 +60,10 @@ async function saveImage(file, folder) {
         throw new Error('Directorio no valido.');
     }
 
-    const directory = path.join(
-        UPLOADS_DIR,
-        folder
-    );
+    const directory = path.join(UPLOADS_DIR, folder);
+    const fileName = `${crypto.randomUUID()}${signature.extension}`;
 
-    const fileName =
-        `${crypto.randomUUID()}${signature.extension}`;
-
-    await fs.mkdir(directory, {
-        recursive: true
-    });
+    await fs.mkdir(directory, { recursive: true });
 
     await fs.writeFile(
         path.join(directory, fileName),
@@ -79,7 +74,7 @@ async function saveImage(file, folder) {
     return `/uploads/${folder}/${fileName}`;
 }
 
-async function deleteImage(publicPath) {
+export async function deleteImage(publicPath) {
     if (
         typeof publicPath !== 'string' ||
         !publicPath.startsWith('/uploads/')
@@ -87,14 +82,9 @@ async function deleteImage(publicPath) {
         return;
     }
 
-    const relative = publicPath.slice(
-        '/uploads/'.length
-    );
+    const relative = publicPath.slice('/uploads/'.length);
 
-    const target = path.resolve(
-        UPLOADS_DIR,
-        relative
-    );
+    const target = path.resolve(UPLOADS_DIR, relative);
 
     if (!target.startsWith(UPLOADS_DIR + path.sep)) {
         return;
@@ -103,8 +93,4 @@ async function deleteImage(publicPath) {
     await fs.unlink(target).catch(() => {});
 }
 
-module.exports = {
-    UPLOADS_DIR,
-    saveImage,
-    deleteImage
-};
+export { UPLOADS_DIR };

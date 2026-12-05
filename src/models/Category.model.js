@@ -1,5 +1,6 @@
-const { Schema, model } = require('mongoose');
-const { toJSONPlugin } = require('./plugins');
+
+import { Schema, model } from 'mongoose';
+import { toJSONPlugin } from './plugins.model.js';
 
 const categorySchema = new Schema({
     commerce: {
@@ -30,4 +31,6 @@ categorySchema.index(
 
 toJSONPlugin(categorySchema);
 
-module.exports = model('Category', categorySchema);
+const Category = model('Category', categorySchema);
+
+export default Category;

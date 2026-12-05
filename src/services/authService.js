@@ -1,40 +1,40 @@
-const mongoose = require('mongoose');
+import mongoose from "mongoose";
 
-const {
+import {
     User,
     Commerce,
     CommerceType,
     ROLES
-} = require('../models');
+} from "../models/index.model.js";
 
-const {
+import {
     validatePassword,
     hashPassword,
     comparePassword
-} = require('./passwordService');
+} from "./passwordService.js";
 
-const {
+import {
     generateAccessToken,
     verifyAccessToken
-} = require('./jwtService');
+} from "./jwtService.js";
 
-const {
+import {
     hashToken,
     generateActivationToken,
     generateResetPasswordToken,
     isValidToken
-} = require('./tokenService');
+} from "./tokenService.js";
 
-const {
+import {
     getEmailConfig,
     sendActivationEmail,
     sendResetPasswordEmail
-} = require('./emailService');
+} from "./emailService.js";
 
-const {
+import {
     saveImage,
     deleteImage
-} = require('./fileStorageService');
+} from "./fileStorageService.js";
 
 function createError(message, status) {
     const error = new Error(message);
@@ -587,7 +587,7 @@ async function resendActivation(identifier) {
     }
 }
 
-module.exports = {
+export {
     login,
     registerClient,
     registerDelivery,

@@ -1,5 +1,6 @@
-const { Schema, model } = require('mongoose');
-const { toJSONPlugin } = require('./plugins');
+
+import { Schema, model } from 'mongoose';
+import { toJSONPlugin } from './plugins.model.js';
 
 function requiredText(maxlength) {
     return {
@@ -29,4 +30,6 @@ addressSchema.index({ client: 1, createdAt: -1 });
 
 toJSONPlugin(addressSchema);
 
-module.exports = model('Address', addressSchema);
+const Address = model('Address', addressSchema);
+
+export default Address;

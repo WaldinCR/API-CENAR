@@ -1,47 +1,50 @@
-const mongoose = require('mongoose');
 
-const {
+import mongoose from "mongoose";
+
+import {
     User,
     Commerce,
     Order,
     ROLES,
     ORDER_STATUS
-} = require('../models');
+} from "../models/index.model.js";
 
-const {
+import {
     validatePassword,
     hashPassword
-} = require('./passwordService');
+} from "./passwordService.js";
+
 
 function createError(message, status) {
     const error = new Error(message);
-
     error.status = status;
-
     return error;
 }
+
 
 function escapeRegex(value) {
     return value.replace(
         /[.*+?^${}()|[\]\\]/g,
-        '\\$&'
+        "\\$&"
     );
 }
 
+
 function parseBoolean(value) {
-    if (value === 'true' || value === true) {
+    if (value === "true" || value === true) {
         return true;
     }
 
-    if (value === 'false' || value === false) {
+    if (value === "false" || value === false) {
         return false;
     }
 
     throw createError(
-        'El filtro debe ser true o false.',
+        "El filtro debe ser true o false.",
         400
     );
 }
+
 
 function getListOptions(role, query) {
     const page = Number(query.page ?? 1);
@@ -56,59 +59,59 @@ function getListOptions(role, query) {
         pageSize > 100
     ) {
         throw createError(
-            'Parametros de paginacion no validos.',
+            "Parametros de paginacion no validos.",
             400
         );
     }
 
     const allowedSortFields = [
-        'userName',
-        'email',
-        'phone',
-        'isActive',
-        'createdAt',
-        'updatedAt'
+        "userName",
+        "email",
+        "phone",
+        "isActive",
+        "createdAt",
+        "updatedAt"
     ];
 
     if (role === ROLES.COMMERCE) {
         allowedSortFields.push(
-            'name',
-            'openingTime',
-            'closingTime'
+            "name",
+            "openingTime",
+            "closingTime"
         );
     } else {
         allowedSortFields.push(
-            'firstName',
-            'lastName'
+            "firstName",
+            "lastName"
         );
     }
 
     if (role === ROLES.DELIVERY) {
-        allowedSortFields.push('isAvailable');
+        allowedSortFields.push("isAvailable");
     }
 
     if (role === ROLES.ADMIN) {
-        allowedSortFields.push('isDefault');
+        allowedSortFields.push("isDefault");
     }
 
     const sortBy = query.sortBy ||
         (role === ROLES.COMMERCE
-            ? 'name'
-            : 'firstName');
+            ? "name"
+            : "firstName");
 
     const sortDirection =
-        query.sortDirection || 'asc';
+        query.sortDirection || "asc";
 
     if (!allowedSortFields.includes(sortBy)) {
         throw createError(
-            'Campo de ordenamiento no permitido.',
+            "Campo de ordenamiento no permitido.",
             400
         );
     }
 
-    if (!['asc', 'desc'].includes(sortDirection)) {
+    if (!["asc", "desc"].includes(sortDirection)) {
         throw createError(
-            'Direccion de ordenamiento no valida.',
+            "Direccion de ordenamiento no valida.",
             400
         );
     }
@@ -122,11 +125,9 @@ function getListOptions(role, query) {
     };
 }
 
+
 async function listUsers(role, query = {}) {
-    const options = getListOptions(
-        role,
-        query
-    );
+    const options = getListOptions(role, query);
 
     const filters = {
         role
@@ -141,7 +142,7 @@ async function listUsers(role, query = {}) {
     if (query.isAvailable !== undefined) {
         if (role !== ROLES.DELIVERY) {
             throw createError(
-                'Filtro de disponibilidad no permitido.',
+                "Filtro de disponibilidad no permitido.",
                 400
             );
         }
@@ -154,7 +155,7 @@ async function listUsers(role, query = {}) {
     if (query.isDefault !== undefined) {
         if (role !== ROLES.ADMIN) {
             throw createError(
-                'Filtro de administrador predeterminado no permitido.',
+                "Filtro de administrador predeterminado no permitido.",
                 400
             );
         }
@@ -192,29 +193,29 @@ async function listUsers(role, query = {}) {
             {
                 $lookup: {
                     from: Commerce.collection.name,
-                    localField: '_id',
-                    foreignField: 'user',
-                    as: 'commerce'
+                    localField: "_id",
+                    foreignField: "user",
+                    as: "commerce"
                 }
             },
             {
                 $unwind: {
-                    path: '$commerce',
+                    path: "$commerce",
                     preserveNullAndEmptyArrays: true
                 }
             },
             {
                 $addFields: {
-                    commerceId: '$commerce._id',
-                    name: '$commerce.name',
-                    logo: '$commerce.logo',
-                    openingTime: '$commerce.openingTime',
-                    closingTime: '$commerce.closingTime',
-                    commerceType: '$commerce.commerceType'
+                    commerceId: "$commerce._id",
+                    name: "$commerce.name",
+                    logo: "$commerce.logo",
+                    openingTime: "$commerce.openingTime",
+                    closingTime: "$commerce.closingTime",
+                    commerceType: "$commerce.commerceType"
                 }
             },
             {
-                $unset: 'commerce'
+                $unset: "commerce"
             }
         );
 
@@ -223,7 +224,7 @@ async function listUsers(role, query = {}) {
                 query.commerceTypeId
             )) {
                 throw createError(
-                    'Tipo de comercio no valido.',
+                    "Tipo de comercio no valido.",
                     400
                 );
             }
@@ -239,18 +240,18 @@ async function listUsers(role, query = {}) {
 
     } else if (query.commerceTypeId !== undefined) {
         throw createError(
-            'Filtro de tipo de comercio no permitido.',
+            "Filtro de tipo de comercio no permitido.",
             400
         );
     }
 
     if (query.search !== undefined) {
         if (
-            typeof query.search !== 'string' ||
+            typeof query.search !== "string" ||
             query.search.length > 100
         ) {
             throw createError(
-                'Busqueda no valida.',
+                "Busqueda no valida.",
                 400
             );
         }
@@ -260,23 +261,23 @@ async function listUsers(role, query = {}) {
         if (search) {
             const regex = new RegExp(
                 escapeRegex(search),
-                'i'
+                "i"
             );
 
             const searchFields = [
-                'firstName',
-                'lastName',
-                'userName',
-                'email',
-                'phone'
+                "firstName",
+                "lastName",
+                "userName",
+                "email",
+                "phone"
             ];
 
             if (role === ROLES.COMMERCE) {
-                searchFields.push('name');
+                searchFields.push("name");
             }
 
             if (role === ROLES.ADMIN) {
-                searchFields.push('nationalId');
+                searchFields.push("nationalId");
             }
 
             pipeline.push({
@@ -290,7 +291,7 @@ async function listUsers(role, query = {}) {
     }
 
     const direction =
-        options.sortDirection === 'asc' ? 1 : -1;
+        options.sortDirection === "asc" ? 1 : -1;
 
     const itemPipeline = [
         {
@@ -309,37 +310,37 @@ async function listUsers(role, query = {}) {
 
     if (role !== ROLES.ADMIN) {
         let orderField;
-        let localField = '$_id';
+        let localField = "$_id";
 
         if (role === ROLES.CLIENT) {
-            orderField = '$client';
+            orderField = "$client";
         }
 
         if (role === ROLES.DELIVERY) {
-            orderField = '$delivery';
+            orderField = "$delivery";
         }
 
         if (role === ROLES.COMMERCE) {
-            orderField = '$commerce';
-            localField = '$commerceId';
+            orderField = "$commerce";
+            localField = "$commerceId";
         }
 
         const conditions = [
             {
                 $ne: [
-                    { $ifNull: ['$$referenceId', null] },
+                    { $ifNull: ["$$referenceId", null] },
                     null
                 ]
             },
             {
-                $eq: [orderField, '$$referenceId']
+                $eq: [orderField, "$$referenceId"]
             }
         ];
 
         if (role === ROLES.DELIVERY) {
             conditions.push({
                 $eq: [
-                    '$status',
+                    "$status",
                     ORDER_STATUS.COMPLETED
                 ]
             });
@@ -361,10 +362,10 @@ async function listUsers(role, query = {}) {
                             }
                         },
                         {
-                            $count: 'total'
+                            $count: "total"
                         }
                     ],
-                    as: 'orderStats'
+                    as: "orderStats"
                 }
             },
             {
@@ -373,7 +374,7 @@ async function listUsers(role, query = {}) {
                         $ifNull: [
                             {
                                 $arrayElemAt: [
-                                    '$orderStats.total',
+                                    "$orderStats.total",
                                     0
                                 ]
                             },
@@ -383,7 +384,7 @@ async function listUsers(role, query = {}) {
                 }
             },
             {
-                $unset: 'orderStats'
+                $unset: "orderStats"
             }
         );
     }
@@ -392,12 +393,12 @@ async function listUsers(role, query = {}) {
         {
             $addFields: {
                 id: {
-                    $toString: '$_id'
+                    $toString: "$_id"
                 }
             }
         },
         {
-            $unset: '_id'
+            $unset: "_id"
         }
     );
 
@@ -406,7 +407,7 @@ async function listUsers(role, query = {}) {
             items: itemPipeline,
             metadata: [
                 {
-                    $count: 'total'
+                    $count: "total"
                 }
             ]
         }
@@ -415,7 +416,7 @@ async function listUsers(role, query = {}) {
     const [result] = await User.aggregate(
         pipeline
     ).collation({
-        locale: 'en',
+        locale: "en",
         strength: 2
     });
 
@@ -435,12 +436,14 @@ async function listUsers(role, query = {}) {
     };
 }
 
+
 function listClients(query) {
     return listUsers(
         ROLES.CLIENT,
         query
     );
 }
+
 
 function listDeliveries(query) {
     return listUsers(
@@ -449,6 +452,7 @@ function listDeliveries(query) {
     );
 }
 
+
 function listCommerces(query) {
     return listUsers(
         ROLES.COMMERCE,
@@ -456,12 +460,14 @@ function listCommerces(query) {
     );
 }
 
+
 function listAdmins(query) {
     return listUsers(
         ROLES.ADMIN,
         query
     );
 }
+
 
 async function validateUniqueUser(
     email,
@@ -484,7 +490,7 @@ async function validateUniqueUser(
 
         if (existingEmail) {
             throw createError(
-                'El correo ya esta registrado.',
+                "El correo ya esta registrado.",
                 409
             );
         }
@@ -495,36 +501,38 @@ async function validateUniqueUser(
             ...exclusion,
             userName: userName.trim()
         }).collation({
-            locale: 'en',
+            locale: "en",
             strength: 2
         });
 
         if (existingUserName) {
             throw createError(
-                'El nombre de usuario ya esta registrado.',
+                "El nombre de usuario ya esta registrado.",
                 409
             );
         }
     }
 }
 
+
 function handleDatabaseError(error) {
     if (error.code === 11000) {
         throw createError(
-            'El correo o nombre de usuario ya existe.',
+            "El correo o nombre de usuario ya existe.",
             409
         );
     }
 
-    if (error.name === 'ValidationError') {
+    if (error.name === "ValidationError") {
         throw createError(
-            'Los datos proporcionados no son validos.',
+            "Los datos proporcionados no son validos.",
             422
         );
     }
 
     throw error;
 }
+
 
 async function createAdmin(data) {
     validatePassword(
@@ -562,13 +570,14 @@ async function createAdmin(data) {
     }
 }
 
+
 async function findTargetUser(
     userId,
     authenticatedId
 ) {
     if (!mongoose.isObjectIdOrHexString(userId)) {
         throw createError(
-            'Identificador de usuario no valido.',
+            "Identificador de usuario no valido.",
             400
         );
     }
@@ -578,7 +587,7 @@ async function findTargetUser(
         authenticatedId.toString().toLowerCase()
     ) {
         throw createError(
-            'No puede modificar su propia cuenta.',
+            "No puede modificar su propia cuenta.",
             403
         );
     }
@@ -589,20 +598,21 @@ async function findTargetUser(
 
     if (!user) {
         throw createError(
-            'El usuario no existe.',
+            "El usuario no existe.",
             404
         );
     }
 
     if (user.isDefault) {
         throw createError(
-            'El administrador predeterminado no puede ser modificado.',
+            "El administrador predeterminado no puede ser modificado.",
             403
         );
     }
 
     return user;
 }
+
 
 async function updateAdmin(
     adminId,
@@ -616,7 +626,7 @@ async function updateAdmin(
 
     if (admin.role !== ROLES.ADMIN) {
         throw createError(
-            'El usuario no es un administrador.',
+            "El usuario no es un administrador.",
             404
         );
     }
@@ -628,12 +638,12 @@ async function updateAdmin(
     );
 
     const allowedFields = [
-        'firstName',
-        'lastName',
-        'userName',
-        'email',
-        'phone',
-        'nationalId'
+        "firstName",
+        "lastName",
+        "userName",
+        "email",
+        "phone",
+        "nationalId"
     ];
 
     const updates = {};
@@ -666,7 +676,7 @@ async function updateAdmin(
 
     if (!Object.keys(updates).length) {
         throw createError(
-            'No se proporcionaron datos para actualizar.',
+            "No se proporcionaron datos para actualizar.",
             400
         );
     }
@@ -698,14 +708,14 @@ async function updateAdmin(
             },
             operation,
             {
-                returnDocument: 'after',
+                returnDocument: "after",
                 runValidators: true
             }
         );
 
         if (!updatedAdmin) {
             throw createError(
-                'El administrador ha cambiado. Intente nuevamente.',
+                "El administrador ha cambiado. Intente nuevamente.",
                 409
             );
         }
@@ -717,14 +727,15 @@ async function updateAdmin(
     }
 }
 
+
 async function updateUserStatus(
     userId,
     authenticatedId,
     isActive
 ) {
-    if (typeof isActive !== 'boolean') {
+    if (typeof isActive !== "boolean") {
         throw createError(
-            'El estado debe ser true o false.',
+            "El estado debe ser true o false.",
             400
         );
     }
@@ -744,7 +755,7 @@ async function updateUserStatus(
 
         if (!commerce) {
             throw createError(
-                'El perfil del comercio no existe.',
+                "El perfil del comercio no existe.",
                 409
             );
         }
@@ -768,14 +779,14 @@ async function updateUserStatus(
             }
         },
         {
-            returnDocument: 'after',
+            returnDocument: "after",
             runValidators: true
         }
     );
 
     if (!updatedUser) {
         throw createError(
-            'El usuario ha cambiado. Intente nuevamente.',
+            "El usuario ha cambiado. Intente nuevamente.",
             409
         );
     }
@@ -783,7 +794,8 @@ async function updateUserStatus(
     return updatedUser.toJSON();
 }
 
-module.exports = {
+
+export {
     listClients,
     listDeliveries,
     listCommerces,

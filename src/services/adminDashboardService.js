@@ -1,9 +1,10 @@
-const {
+
+import {
     User,
     Order,
     Product,
     ROLES
-} = require('../models');
+} from "../models/index.model.js";
 
 function getTodayRange() {
     const offset = -4 * 60 * 60 * 1000;
@@ -46,8 +47,8 @@ async function getUserMetrics() {
         {
             $group: {
                 _id: {
-                    role: '$role',
-                    isActive: '$isActive'
+                    role: "$role",
+                    isActive: "$isActive"
                 },
                 total: {
                     $sum: 1
@@ -72,17 +73,17 @@ async function getUserMetrics() {
     };
 
     const roleMapping = {
-        [ROLES.CLIENT]: 'clients',
-        [ROLES.DELIVERY]: 'deliveries',
-        [ROLES.COMMERCE]: 'commerces'
+        [ROLES.CLIENT]: "clients",
+        [ROLES.DELIVERY]: "deliveries",
+        [ROLES.COMMERCE]: "commerces"
     };
 
     for (const result of results) {
         const key = roleMapping[result._id.role];
 
         const status = result._id.isActive
-            ? 'active'
-            : 'inactive';
+            ? "active"
+            : "inactive";
 
         if (key) {
             metrics[key][status] = result.total;
@@ -142,6 +143,6 @@ async function getDashboardMetrics() {
     };
 }
 
-module.exports = {
+export {
     getDashboardMetrics
 };

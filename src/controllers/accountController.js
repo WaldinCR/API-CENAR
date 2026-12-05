@@ -1,6 +1,5 @@
-const accountService = require(
-    '../services/accountService'
-);
+
+import * as accountService from "../services/accountService.js";
 
 function handleError(error, res, next) {
     if (
@@ -24,16 +23,12 @@ async function getAccount(req, res, next) {
             role
         );
 
-        res.set('Cache-Control', 'no-store');
+        res.set("Cache-Control", "no-store");
 
         return res.status(200).json(account);
 
     } catch (error) {
-        return handleError(
-            error,
-            res,
-            next
-        );
+        return handleError(error, res, next);
     }
 }
 
@@ -48,23 +43,19 @@ async function updateAccount(req, res, next) {
             req.file
         );
 
-        res.set('Cache-Control', 'no-store');
+        res.set("Cache-Control", "no-store");
 
         return res.status(200).json({
-            message: 'Perfil actualizado correctamente.',
+            message: "Perfil actualizado correctamente.",
             user: account
         });
 
     } catch (error) {
-        return handleError(
-            error,
-            res,
-            next
-        );
+        return handleError(error, res, next);
     }
 }
 
-module.exports = {
+export {
     getAccount,
     updateAccount
 };

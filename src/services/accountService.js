@@ -1,13 +1,14 @@
-const {
+
+import {
     User,
     Commerce,
     ROLES
-} = require('../models');
+} from "../models/index.model.js";
 
-const {
+import {
     saveImage,
     deleteImage
-} = require('./fileStorageService');
+} from "./fileStorageService.js";
 
 function createError(message, status) {
     const error = new Error(message);
@@ -28,14 +29,14 @@ function pickFields(data, fields) {
 function handleDatabaseError(error) {
     if (error.code === 11000) {
         throw createError(
-            'El correo ya esta registrado.',
+            "El correo ya esta registrado.",
             409
         );
     }
 
-    if (error.name === 'ValidationError') {
+    if (error.name === "ValidationError") {
         throw createError(
-            'Los datos proporcionados no son validos.',
+            "Los datos proporcionados no son validos.",
             422
         );
     }
@@ -46,7 +47,7 @@ function handleDatabaseError(error) {
 function isKnownFailure(error) {
     return [400, 403, 404, 409, 422].includes(error.status) ||
         error.code === 11000 ||
-        error.name === 'ValidationError';
+        error.name === "ValidationError";
 }
 
 async function findUser(userId, role) {
@@ -58,7 +59,7 @@ async function findUser(userId, role) {
 
     if (!user) {
         throw createError(
-            'El usuario no esta disponible.',
+            "El usuario no esta disponible.",
             401
         );
     }
@@ -73,7 +74,7 @@ async function findCommerce(userId) {
 
     if (!commerce) {
         throw createError(
-            'El comercio no existe.',
+            "El comercio no existe.",
             404
         );
     }
@@ -93,13 +94,13 @@ async function getAccount(userId, role) {
         const commerce = await Commerce.findOne({
             user: user._id
         }).populate(
-            'commerceType',
-            'name description icon'
+            "commerceType",
+            "name description icon"
         );
 
         if (!commerce) {
             throw createError(
-                'El comercio no existe.',
+                "El comercio no existe.",
                 404
             );
         }
@@ -116,9 +117,9 @@ async function getAccount(userId, role) {
 
 async function updatePerson(user, data, file) {
     const updates = pickFields(data, [
-        'firstName',
-        'lastName',
-        'phone'
+        "firstName",
+        "lastName",
+        "phone"
     ]);
 
     let newImage;
@@ -126,7 +127,7 @@ async function updatePerson(user, data, file) {
     if (file) {
         newImage = await saveImage(
             file,
-            'profiles'
+            "profiles"
         );
 
         updates.profileImage = newImage;
@@ -150,7 +151,7 @@ async function updatePerson(user, data, file) {
 
         if (!result.matchedCount) {
             throw createError(
-                'El perfil ha cambiado. Intente nuevamente.',
+                "El perfil ha cambiado. Intente nuevamente.",
                 409
             );
         }
@@ -178,7 +179,7 @@ async function validateEmail(email, userId) {
 
     if (existingUser) {
         throw createError(
-            'El correo ya esta registrado.',
+            "El correo ya esta registrado.",
             409
         );
     }
@@ -190,13 +191,13 @@ async function updateCommerce(user, data, file) {
     );
 
     const userUpdates = pickFields(data, [
-        'phone',
-        'email'
+        "phone",
+        "email"
     ]);
 
     const commerceUpdates = pickFields(data, [
-        'openingTime',
-        'closingTime'
+        "openingTime",
+        "closingTime"
     ]);
 
     if (userUpdates.email !== undefined) {
@@ -216,7 +217,7 @@ async function updateCommerce(user, data, file) {
     if (file) {
         newLogo = await saveImage(
             file,
-            'commerces'
+            "commerces"
         );
 
         commerceUpdates.logo = newLogo;
@@ -234,14 +235,14 @@ async function updateCommerce(user, data, file) {
                     $set: commerceUpdates
                 },
                 {
-                    returnDocument: 'after',
+                    returnDocument: "after",
                     runValidators: true
                 }
             );
 
             if (!updatedCommerce) {
                 throw createError(
-                    'El comercio ha cambiado. Intente nuevamente.',
+                    "El comercio ha cambiado. Intente nuevamente.",
                     409
                 );
             }
@@ -277,7 +278,7 @@ async function updateCommerce(user, data, file) {
 
             if (!result.matchedCount) {
                 throw createError(
-                    'El perfil ha cambiado. Intente nuevamente.',
+                    "El perfil ha cambiado. Intente nuevamente.",
                     409
                 );
             }
@@ -308,7 +309,7 @@ async function updateCommerce(user, data, file) {
 
                 } catch {
                     console.error(
-                        'No se pudo revertir el perfil del comercio.'
+                        "No se pudo revertir el perfil del comercio."
                     );
                 }
             }
@@ -340,7 +341,7 @@ async function updateAccount(
 
     if (!allowedRoles.includes(role)) {
         throw createError(
-            'No tiene permisos para modificar este perfil.',
+            "No tiene permisos para modificar este perfil.",
             403
         );
     }
@@ -367,7 +368,7 @@ async function updateAccount(
     return getAccount(userId, role);
 }
 
-module.exports = {
+export {
     getAccount,
     updateAccount
 };

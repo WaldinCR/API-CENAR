@@ -1,89 +1,230 @@
-const express = require('express');
 
-const controller = require(
-    '../controllers/adminUsersController'
-);
 
-const {
+/**
+ * @swagger
+ * tags:
+ *   - name: Admin Users
+ *     description: Administración de usuarios de la plataforma
+ */
+
+/**
+ * @swagger
+ * /api/admin/users/clients:
+ *   get:
+ *     tags: [Admin Users]
+ *     summary: Listar clientes
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de clientes
+ *       401:
+ *         description: No autenticado
+ *       403:
+ *         description: Acceso denegado
+ *
+ * /api/admin/users/deliveries:
+ *   get:
+ *     tags: [Admin Users]
+ *     summary: Listar repartidores
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de repartidores
+ *
+ * /api/admin/users/commerces:
+ *   get:
+ *     tags: [Admin Users]
+ *     summary: Listar comercios
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de comercios
+ *
+ * /api/admin/users/admins:
+ *   get:
+ *     tags: [Admin Users]
+ *     summary: Listar administradores
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de administradores
+ *
+ *   post:
+ *     tags: [Admin Users]
+ *     summary: Crear administrador
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *     responses:
+ *       201:
+ *         description: Administrador creado
+ *       400:
+ *         description: Datos inválidos
+ *       409:
+ *         description: Usuario ya registrado
+ *
+ * /api/admin/users/admins/{id}:
+ *   put:
+ *     tags: [Admin Users]
+ *     summary: Actualizar administrador
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *     responses:
+ *       200:
+ *         description: Administrador actualizado
+ *       400:
+ *         description: Datos inválidos
+ *       403:
+ *         description: Operación no permitida
+ *       404:
+ *         description: Administrador no encontrado
+ *
+ * /api/admin/users/{id}/status:
+ *   patch:
+ *     tags: [Admin Users]
+ *     summary: Activar o desactivar usuario
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - isActive
+ *             properties:
+ *               isActive:
+ *                 type: boolean
+ *     responses:
+ *       200:
+ *         description: Estado del usuario actualizado
+ *       400:
+ *         description: Estado inválido
+ *       403:
+ *         description: Operación no permitida
+ *       404:
+ *         description: Usuario no encontrado
+ */
+
+import { Router } from "express";
+
+import * as controller from "../controllers/adminUsersController.js";
+
+import {
     authenticate,
     requireRole
-} = require('../middleware/authMiddleware');
+} from "../middleware/authMiddleware.js";
 
-const {
+import {
     validateRequest
-} = require('../middleware/validationMiddleware');
+} from "../middleware/validationMiddleware.js";
 
-const {
-    ROLES
-} = require('../models/constants');
+import { ROLES } from "../models/constants.model.js";
 
-const {
+import {
     createAdminValidator,
     updateAdminValidator,
     updateStatusValidator,
     listUsersValidator
-} = require('../validators/adminUsersValidator');
+} from "../validators/adminUsersValidator.js";
 
-const router = express.Router();
+const router = Router();
 
+// Authentication and administrator authorization
 router.use(
     authenticate,
     requireRole(ROLES.ADMIN)
 );
 
+// Prevent caching of administrative information
 router.use((req, res, next) => {
-    res.set('Cache-Control', 'no-store');
+    res.set("Cache-Control", "no-store");
 
     return next();
 });
 
+// List clients
 router.get(
-    '/clients',
+    "/clients",
     listUsersValidator,
     validateRequest,
     controller.listClients
 );
 
+// List delivery users
 router.get(
-    '/deliveries',
+    "/deliveries",
     listUsersValidator,
     validateRequest,
     controller.listDeliveries
 );
 
+// List commerces
 router.get(
-    '/commerces',
+    "/commerces",
     listUsersValidator,
     validateRequest,
     controller.listCommerces
 );
 
+// List administrators
 router.get(
-    '/admins',
+    "/admins",
     listUsersValidator,
     validateRequest,
     controller.listAdmins
 );
 
+// Create administrator
 router.post(
-    '/admins',
+    "/admins",
     createAdminValidator,
     validateRequest,
     controller.createAdmin
 );
 
-router.patch(
-    '/admins/:id',
+// Update administrator
+router.put(
+    "/admins/:id",
     updateAdminValidator,
     validateRequest,
     controller.updateAdmin
 );
 
+// Activate or deactivate user
 router.patch(
-    '/:id/status',
+    "/:id/status",
     updateStatusValidator,
     validateRequest,
     controller.updateUserStatus
 );
 
-module.exports = router;
+export default router;

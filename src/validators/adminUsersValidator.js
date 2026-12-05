@@ -1,8 +1,9 @@
-const {
+
+import {
     body,
     param,
     query
-} = require('express-validator');
+} from "express-validator";
 
 function allowedBodyFields(fields) {
     return body().custom((value, { req }) => {
@@ -10,11 +11,11 @@ function allowedBodyFields(fields) {
 
         if (
             !data ||
-            typeof data !== 'object' ||
+            typeof data !== "object" ||
             Array.isArray(data)
         ) {
             throw new Error(
-                'El cuerpo de la solicitud no es valido.'
+                "El cuerpo de la solicitud no es valido."
             );
         }
 
@@ -23,7 +24,7 @@ function allowedBodyFields(fields) {
 
         if (invalidFields.length) {
             throw new Error(
-                'La solicitud contiene campos no permitidos.'
+                "La solicitud contiene campos no permitidos."
             );
         }
 
@@ -41,91 +42,89 @@ function optionalField(field, optional) {
 
 function adminFields(optional = false) {
     return [
-        optionalField('firstName', optional)
+        optionalField("firstName", optional)
             .isString()
             .bail()
             .trim()
             .isLength({ min: 1, max: 80 })
-            .withMessage('Ingrese un nombre valido.'),
+            .withMessage("Ingrese un nombre valido."),
 
-        optionalField('lastName', optional)
+        optionalField("lastName", optional)
             .isString()
             .bail()
             .trim()
             .isLength({ min: 1, max: 80 })
-            .withMessage('Ingrese un apellido valido.'),
+            .withMessage("Ingrese un apellido valido."),
 
-        optionalField('userName', optional)
+        optionalField("userName", optional)
             .isString()
             .bail()
             .trim()
             .matches(/^[a-zA-Z0-9._-]{3,50}$/)
-            .withMessage('Ingrese un nombre de usuario valido.'),
+            .withMessage("Ingrese un nombre de usuario valido."),
 
-        optionalField('email', optional)
+        optionalField("email", optional)
             .isString()
             .bail()
             .trim()
             .isEmail()
-            .withMessage('Ingrese un correo valido.')
+            .withMessage("Ingrese un correo valido.")
             .bail()
             .isLength({ max: 254 })
-            .withMessage('El correo es demasiado largo.'),
+            .withMessage("El correo es demasiado largo."),
 
-        optionalField('phone', optional)
+        optionalField("phone", optional)
             .isString()
             .bail()
             .trim()
             .matches(/^\+?[\d\s()-]{7,20}$/)
-            .withMessage('Ingrese un telefono valido.')
+            .withMessage("Ingrese un telefono valido.")
             .bail()
             .custom(value => {
-                if (value.replace(/\D/g, '').length < 7) {
+                if (value.replace(/\D/g, "").length < 7) {
                     throw new Error(
-                        'Ingrese un telefono valido.'
+                        "Ingrese un telefono valido."
                     );
                 }
 
                 return true;
             }),
 
-        body('nationalId')
+        body("nationalId")
             .optional()
             .isString()
             .bail()
             .trim()
             .matches(/^(\d{11}|\d{3}-\d{7}-\d)$/)
-            .withMessage('Ingrese una cedula con formato valido.')
+            .withMessage("Ingrese una cedula con formato valido.")
     ];
 }
 
 function passwordFields(optional = false) {
     return [
-        optionalField('password', optional)
+        optionalField("password", optional)
             .isString()
-            .withMessage('La contrasena es requerida.')
+            .withMessage("La contrasena es requerida.")
             .bail()
             .isLength({ min: 8, max: 72 })
-            .withMessage('La contrasena debe tener entre 8 y 72 caracteres.')
+            .withMessage("La contrasena debe tener entre 8 y 72 caracteres.")
             .bail()
             .custom(value => {
-                if (
-                    Buffer.byteLength(value, 'utf8') > 72
-                ) {
+                if (Buffer.byteLength(value, "utf8") > 72) {
                     throw new Error(
-                        'La contrasena no puede superar 72 bytes.'
+                        "La contrasena no puede superar 72 bytes."
                     );
                 }
 
                 return true;
             }),
 
-        optionalField('confirmPassword', optional)
+        optionalField("confirmPassword", optional)
             .isString()
-            .withMessage('Debe confirmar la contrasena.')
+            .withMessage("Debe confirmar la contrasena.")
             .bail()
             .notEmpty()
-            .withMessage('Debe confirmar la contrasena.'),
+            .withMessage("Debe confirmar la contrasena."),
 
         body().custom((value, { req }) => {
             const {
@@ -142,12 +141,12 @@ function passwordFields(optional = false) {
             }
 
             if (
-                typeof password !== 'string' ||
-                typeof confirmPassword !== 'string' ||
+                typeof password !== "string" ||
+                typeof confirmPassword !== "string" ||
                 password !== confirmPassword
             ) {
                 throw new Error(
-                    'Las contrasenas no coinciden.'
+                    "Las contrasenas no coinciden."
                 );
             }
 
@@ -157,19 +156,19 @@ function passwordFields(optional = false) {
 }
 
 const adminBodyFields = [
-    'firstName',
-    'lastName',
-    'userName',
-    'email',
-    'phone',
-    'nationalId',
-    'password',
-    'confirmPassword'
+    "firstName",
+    "lastName",
+    "userName",
+    "email",
+    "phone",
+    "nationalId",
+    "password",
+    "confirmPassword"
 ];
 
-const idValidator = param('id')
+const idValidator = param("id")
     .isMongoId()
-    .withMessage('Identificador de usuario no valido.');
+    .withMessage("Identificador de usuario no valido.");
 
 const createAdminValidator = [
     allowedBodyFields(adminBodyFields),
@@ -185,7 +184,7 @@ const updateAdminValidator = [
     body().custom((value, { req }) => {
         if (!Object.keys(req.body || {}).length) {
             throw new Error(
-                'Debe proporcionar datos para actualizar.'
+                "Debe proporcionar datos para actualizar."
             );
         }
 
@@ -200,14 +199,14 @@ const updateStatusValidator = [
     idValidator,
 
     allowedBodyFields([
-        'isActive'
+        "isActive"
     ]),
 
-    body('isActive')
+    body("isActive")
         .custom(value => {
-            if (typeof value !== 'boolean') {
+            if (typeof value !== "boolean") {
                 throw new Error(
-                    'El estado debe ser true o false.'
+                    "El estado debe ser true o false."
                 );
             }
 
@@ -216,72 +215,72 @@ const updateStatusValidator = [
 ];
 
 const listUsersValidator = [
-    query('page')
+    query("page")
         .optional()
         .isString()
         .bail()
         .isInt({ min: 1, max: 1000000 })
-        .withMessage('Numero de pagina no valido.'),
+        .withMessage("Numero de pagina no valido."),
 
-    query('pageSize')
+    query("pageSize")
         .optional()
         .isString()
         .bail()
         .isInt({ min: 1, max: 100 })
-        .withMessage('Tamano de pagina no valido.'),
+        .withMessage("Tamano de pagina no valido."),
 
-    query('search')
+    query("search")
         .optional()
         .isString()
         .bail()
         .trim()
         .isLength({ max: 100 })
-        .withMessage('Busqueda no valida.'),
+        .withMessage("Busqueda no valida."),
 
-    query('isActive')
+    query("isActive")
         .optional()
         .isString()
         .bail()
-        .isIn(['true', 'false'])
-        .withMessage('Estado no valido.'),
+        .isIn(["true", "false"])
+        .withMessage("Estado no valido."),
 
-    query('isAvailable')
+    query("isAvailable")
         .optional()
         .isString()
         .bail()
-        .isIn(['true', 'false'])
-        .withMessage('Disponibilidad no valida.'),
+        .isIn(["true", "false"])
+        .withMessage("Disponibilidad no valida."),
 
-    query('isDefault')
+    query("isDefault")
         .optional()
         .isString()
         .bail()
-        .isIn(['true', 'false'])
-        .withMessage('Filtro no valido.'),
+        .isIn(["true", "false"])
+        .withMessage("Filtro no valido."),
 
-    query('commerceTypeId')
+    query("commerceTypeId")
         .optional()
         .isString()
         .bail()
         .isMongoId()
-        .withMessage('Tipo de comercio no valido.'),
+        .withMessage("Tipo de comercio no valido."),
 
-    query('sortBy')
+    query("sortBy")
         .optional()
         .isString()
         .bail()
         .isLength({ min: 1, max: 30 })
-        .withMessage('Campo de ordenamiento no valido.'),
+        .withMessage("Campo de ordenamiento no valido."),
 
-    query('sortDirection')
+    query("sortDirection")
         .optional()
         .isString()
         .bail()
-        .isIn(['asc', 'desc'])
-        .withMessage('Direccion de ordenamiento no valida.')
+        .isIn(["asc", "desc"])
+        .withMessage("Direccion de ordenamiento no valida.")
 ];
 
-module.exports = {
+export {
     createAdminValidator,
     updateAdminValidator,
     updateStatusValidator,

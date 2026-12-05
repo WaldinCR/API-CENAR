@@ -1,5 +1,6 @@
-const { Schema, model } = require('mongoose');
-const { toJSONPlugin } = require('./plugins');
+
+import { Schema, model } from 'mongoose';
+import { toJSONPlugin } from './plugins.model.js';
 
 const favoriteSchema = new Schema({
     client: {
@@ -21,4 +22,6 @@ favoriteSchema.index({ commerce: 1 });
 
 toJSONPlugin(favoriteSchema);
 
-module.exports = model('Favorite', favoriteSchema);
+const Favorite = model('Favorite', favoriteSchema);
+
+export default Favorite;

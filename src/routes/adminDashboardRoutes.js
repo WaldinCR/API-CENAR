@@ -1,25 +1,45 @@
-const express = require('express');
 
-const controller = require(
-    '../controllers/adminDashboardController'
-);
+import { Router } from "express";
 
-const {
+import * as controller from "../controllers/adminDashboardController.js";
+
+import {
     authenticate,
     requireRole
-} = require('../middleware/authMiddleware');
+} from "../middleware/authMiddleware.js";
 
-const {
-    ROLES
-} = require('../models/constants');
+import { ROLES } from "../models/constants.model.js";
 
-const router = express.Router();
+const router = Router();
 
+/**
+ * @swagger
+ * tags:
+ *   - name: Admin Dashboard
+ *     description: Panel de administración y métricas
+ */
+
+/**
+ * @swagger
+ * /api/admin/dashboard:
+ *   get:
+ *     tags: [Admin Dashboard]
+ *     summary: Obtener métricas del panel administrativo
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Métricas del sistema obtenidas correctamente
+ *       401:
+ *         description: No autenticado
+ *       403:
+ *         description: Se requiere rol de administrador
+ */
 router.get(
-    '/',
+    "/",
     authenticate,
     requireRole(ROLES.ADMIN),
     controller.getDashboard
 );
 
-module.exports = router;
+export default router;

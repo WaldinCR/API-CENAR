@@ -1,4 +1,5 @@
-function toJSONPlugin(schema, hiddenFields = []) {
+
+export function toJSONPlugin(schema, hiddenFields = []) {
     schema.set('toJSON', {
         virtuals: true,
         versionKey: false,
@@ -14,7 +15,3 @@ function toJSONPlugin(schema, hiddenFields = []) {
         }
     });
 }
-
-module.exports = {
-    toJSONPlugin
-};

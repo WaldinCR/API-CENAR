@@ -1,6 +1,5 @@
-const adminDashboardService = require(
-    '../services/adminDashboardService'
-);
+
+import * as adminDashboardService from "../services/adminDashboardService.js";
 
 async function getDashboard(req, res, next) {
     try {
@@ -8,8 +7,8 @@ async function getDashboard(req, res, next) {
             .getDashboardMetrics();
 
         res.set(
-            'Cache-Control',
-            'no-store'
+            "Cache-Control",
+            "no-store"
         );
 
         return res.status(200).json(metrics);
@@ -19,6 +18,6 @@ async function getDashboard(req, res, next) {
     }
 }
 
-module.exports = {
+export {
     getDashboard
 };

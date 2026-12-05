@@ -1,13 +1,12 @@
-const {
-    validationResult
-} = require('express-validator');
+
+import { validationResult } from "express-validator";
 
 function validateRequest(req, res, next) {
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
         return res.status(400).json({
-            message: 'Los datos proporcionados no son validos.',
+            message: "Los datos proporcionados no son validos.",
 
             errors: errors.array({
                 onlyFirstError: true
@@ -21,6 +20,6 @@ function validateRequest(req, res, next) {
     return next();
 }
 
-module.exports = {
+export {
     validateRequest
 };

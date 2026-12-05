@@ -1,6 +1,6 @@
-const nodemailer = require('nodemailer');
+import nodemailer from 'nodemailer';
 
-function getEmailConfig() {
+export function getEmailConfig() {
     const host = process.env.SMTP_HOST;
     const port = Number(process.env.SMTP_PORT);
     const user = process.env.SMTP_USER;
@@ -22,7 +22,6 @@ function getEmailConfig() {
         );
 
         error.status = 503;
-
         throw error;
     }
 
@@ -64,11 +63,7 @@ async function sendTokenEmail(
             : undefined
     });
 
-    const url = new URL(
-        route,
-        config.baseUrl
-    );
-
+    const url = new URL(route, config.baseUrl);
     url.searchParams.set('token', token);
 
     await transporter.sendMail({
@@ -79,7 +74,7 @@ async function sendTokenEmail(
     });
 }
 
-async function sendActivationEmail(email, token) {
+export async function sendActivationEmail(email, token) {
     return sendTokenEmail(
         email,
         token,
@@ -89,7 +84,7 @@ async function sendActivationEmail(email, token) {
     );
 }
 
-async function sendResetPasswordEmail(email, token) {
+export async function sendResetPasswordEmail(email, token) {
     return sendTokenEmail(
         email,
         token,
@@ -98,9 +93,3 @@ async function sendResetPasswordEmail(email, token) {
         'Abre el siguiente enlace para cambiar tu contrasena. El enlace expira en 30 minutos.'
     );
 }
-
-module.exports = {
-    getEmailConfig,
-    sendActivationEmail,
-    sendResetPasswordEmail
-};
