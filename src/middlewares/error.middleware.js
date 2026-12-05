@@ -6,7 +6,9 @@ const errorMiddleware = (err, req, res, next) => {
 
     return res.status(statusCode).json({
         success: false,
-        message: err.message || "Error interno del servidor"
+        message: statusCode >= 500
+            ? "Error interno del servidor"
+            : err.message
     });
 };
 

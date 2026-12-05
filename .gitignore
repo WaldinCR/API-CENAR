@@ -8,3 +8,4 @@ uploads/*
 
 npm-debug.log*
 .DS_Store
+!.env.qa.example

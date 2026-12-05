@@ -79,7 +79,7 @@ router.post(
 
 // Registrar cliente
 router.post(
-    "/register/client",
+    "/register-client",
     registrationLimiter,
     single("photo"),
     registerPersonValidator,
@@ -88,7 +88,7 @@ router.post(
 );
 /**
  * @swagger
- * /api/auth/register/client:
+ * /api/auth/register-client:
  *   post:
  *     tags: [Auth]
  *     summary: Registrar cliente
@@ -101,7 +101,7 @@ router.post(
 
 // Registrar delivery
 router.post(
-    "/register/delivery",
+    "/register-delivery",
     registrationLimiter,
     single("photo"),
     registerPersonValidator,
@@ -110,7 +110,7 @@ router.post(
 );
 /**
  * @swagger
- * /api/auth/register/delivery:
+ * /api/auth/register-delivery:
  *   post:
  *     tags: [Auth]
  *     summary: Registrar repartidor
@@ -123,7 +123,7 @@ router.post(
 
 // Registrar comercio
 router.post(
-    "/register/commerce",
+    "/register-commerce",
     registrationLimiter,
     single("logo"),
     registerCommerceValidator,
@@ -132,7 +132,7 @@ router.post(
 );
 /**
  * @swagger
- * /api/auth/register/commerce:
+ * /api/auth/register-commerce:
  *   post:
  *     tags: [Auth]
  *     summary: Registrar comercio

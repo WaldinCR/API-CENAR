@@ -2,6 +2,12 @@
 import { Router } from "express";
 
 import validateMiddleware from "../middlewares/validate.middleware.js";
+import commerceCatalogController from "../controllers/commerce-catalog.controller.js";
+import {
+    authenticate,
+    requireRole
+} from "../middleware/authMiddleware.js";
+import { ROLES } from "../models/index.model.js";
 
 import {
     getCommerceTypesValidator,
@@ -11,7 +17,8 @@ import {
 
 const router = Router();
 
-// TODO: conectar los controladores cuando estén implementados.
+// Se monta en /api, por eso la autenticación va en cada ruta y no con router.use.
+const clientOnly = [authenticate, requireRole(ROLES.CLIENT)];
 
 /**
  * @swagger
@@ -60,8 +67,10 @@ const router = Router();
  */
 router.get(
     "/commerce-types",
+    ...clientOnly,
     getCommerceTypesValidator,
-    validateMiddleware
+    validateMiddleware,
+    commerceCatalogController.getCommerceTypes
 );
 
 /**
@@ -110,8 +119,10 @@ router.get(
  */
 router.get(
     "/commerce",
+    ...clientOnly,
     getCommercesValidator,
-    validateMiddleware
+    validateMiddleware,
+    commerceCatalogController.getCommerces
 );
 
 /**
@@ -140,8 +151,10 @@ router.get(
  */
 router.get(
     "/commerce/:commerceId/catalog",
+    ...clientOnly,
     getCommerceCatalogValidator,
-    validateMiddleware
+    validateMiddleware,
+    commerceCatalogController.getCatalog
 );
 
 export default router;

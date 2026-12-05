@@ -4,10 +4,11 @@
   "description": "API REST de AppCenar con Node.js, Express, MongoDB y JWT",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "cross-env NODE_ENV=development nodemon src/server.js",
     "qa": "cross-env NODE_ENV=qa nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "seed": "cross-env NODE_ENV=development node src/seeds/run.js",
+    "seed:qa": "cross-env NODE_ENV=qa node src/seeds/run.js"
   },
   "repository": {
     "type": "git",

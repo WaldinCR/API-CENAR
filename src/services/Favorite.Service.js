@@ -75,8 +75,8 @@ class FavoriteService {
         });
 
         if (!commerceUser) {
-            const error = new Error("El comercio no está activo");
-            error.statusCode = 400;
+            const error = new Error("Comercio no encontrado");
+            error.statusCode = 404;
             throw error;
         }
 

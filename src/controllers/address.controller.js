@@ -1,5 +1,5 @@
 
-import addressService from "../services/address.service.js";
+import addressService from "../services/Address.service.js";
 
 class AddressController {
 

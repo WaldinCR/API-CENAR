@@ -31,6 +31,6 @@ router.use("/orders", orderRoutes);
 router.use("/favorites", favoriteRoutes);
 
 // Commerce catalog
-router.use("/commerce-catalog", commerceCatalogRoutes);
+router.use("/", commerceCatalogRoutes);
 
 export default router;

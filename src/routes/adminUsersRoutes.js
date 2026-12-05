@@ -73,7 +73,7 @@
  *         description: Usuario ya registrado
  *
  * /api/admin/users/admins/{id}:
- *   patch:
+ *   put:
  *     tags: [Admin Users]
  *     summary: Actualizar administrador
  *     security:
@@ -212,7 +212,7 @@ router.post(
 );
 
 // Update administrator
-router.patch(
+router.put(
     "/admins/:id",
     updateAdminValidator,
     validateRequest,

@@ -1,5 +1,5 @@
 
-import configurationService from "../services/configuration.service.js";
+import configurationService from "../services/Configuration.service.js";
 
 class ConfigurationController {
 

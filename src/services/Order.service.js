@@ -11,7 +11,7 @@ import {
     ORDER_STATUS
 } from "../models/index.model.js";
 
-import configurationService from "./configuration.service.js";
+import configurationService from "./Configuration.service.js";
 
 import {
     getPaginationOptions,
@@ -100,6 +100,14 @@ class OrderService {
         // Obtener los productos activos
         const productIds = items.map(item => item.productId);
 
+        if (new Set(productIds.map(String)).size !== productIds.length) {
+            const error = new Error(
+                "No se puede repetir el mismo producto en el pedido"
+            );
+            error.statusCode = 400;
+            throw error;
+        }
+
         const products = await Product.find({
             _id: { $in: productIds },
             isActive: true
@@ -131,7 +139,13 @@ class OrderService {
         // Verificar que el comercio exista
         const commerce = await Commerce.findById(commerceId);
 
-        if (!commerce) {
+        const commerceUserActive = commerce && await User.exists({
+            _id: commerce.user,
+            role: ROLES.COMMERCE,
+            isActive: true
+        });
+
+        if (!commerceUserActive) {
             const error = new Error("Comercio no encontrado");
             error.statusCode = 404;
             throw error;
@@ -486,62 +500,35 @@ class OrderService {
             throw error;
         }
 
-        const session = await mongoose.startSession();
+        const reserveDelivery = () => User.findOneAndUpdate(
+            {
+                role: ROLES.DELIVERY,
+                isActive: true,
+                isAvailable: true
+            },
+            { $set: { isAvailable: false } },
+            { sort: { createdAt: 1 }, new: true }
+        );
 
-        let updatedOrder;
+        const releaseDelivery = (deliveryId) => User.updateOne(
+            { _id: deliveryId, role: ROLES.DELIVERY },
+            { $set: { isAvailable: true } }
+        );
 
-        try {
-            await session.withTransaction(async () => {
-                // Buscar deliveries activos y disponibles
-                const deliveries = await User.find({
-                    role: ROLES.DELIVERY,
-                    isActive: true,
-                    isAvailable: true
-                }).session(session);
+        for (let attempt = 0; attempt < 5; attempt++) {
+            const delivery = await reserveDelivery();
 
-                let assignedDelivery = null;
+            if (!delivery) {
+                const error = new Error(
+                    "No hay delivery disponible en este momento, intente más tarde"
+                );
+                error.statusCode = 409;
+                throw error;
+            }
 
-                // Encontrar el primer delivery sin pedidos en proceso
-                for (const delivery of deliveries) {
-                    const existingOrder = await Order.exists({
-                        delivery: delivery._id,
-                        status: ORDER_STATUS.IN_PROGRESS
-                    }).session(session);
+            let updatedOrder;
 
-                    if (existingOrder) {
-                        continue;
-                    }
-
-                    assignedDelivery = await User.findOneAndUpdate(
-                        {
-                            _id: delivery._id,
-                            role: ROLES.DELIVERY,
-                            isActive: true,
-                            isAvailable: true
-                        },
-                        {
-                            $set: { isAvailable: false }
-                        },
-                        {
-                            new: true,
-                            session
-                        }
-                    );
-
-                    if (assignedDelivery) {
-                        break;
-                    }
-                }
-
-                if (!assignedDelivery) {
-                    const error = new Error(
-                        "No hay deliveries disponibles"
-                    );
-                    error.statusCode = 409;
-                    throw error;
-                }
-
-                // Actualizar pedido
+            try {
                 updatedOrder = await Order.findOneAndUpdate(
                     {
                         _id: orderId,
@@ -550,43 +537,41 @@ class OrderService {
                     },
                     {
                         $set: {
-                            delivery: assignedDelivery._id,
+                            delivery: delivery._id,
                             status: ORDER_STATUS.IN_PROGRESS,
                             assignedAt: new Date()
                         }
                     },
-                    {
-                        new: true,
-                        runValidators: true,
-                        session
-                    }
+                    { new: true, runValidators: true }
                 );
+            } catch (error) {
+                await releaseDelivery(delivery._id);
 
-                if (!updatedOrder) {
-                    const error = new Error(
-                        "El pedido ya no está disponible para asignación"
-                    );
-                    error.statusCode = 409;
-                    throw error;
+                if (error.code === 11000) {
+                    continue;
                 }
-            });
 
-            return updatedOrder;
-
-        } catch (error) {
-            if (error.code === 11000) {
-                const conflictError = new Error(
-                    "El delivery ya tiene otro pedido en proceso"
-                );
-                conflictError.statusCode = 409;
-                throw conflictError;
+                throw error;
             }
 
-            throw error;
+            if (!updatedOrder) {
+                await releaseDelivery(delivery._id);
 
-        } finally {
-            await session.endSession();
+                const error = new Error(
+                    "Solo se pueden asignar pedidos en estado Pending"
+                );
+                error.statusCode = 400;
+                throw error;
+            }
+
+            return updatedOrder;
         }
+
+        const error = new Error(
+            "No hay delivery disponible en este momento, intente más tarde"
+        );
+        error.statusCode = 409;
+        throw error;
     }
 
     // Obtener pedidos del delivery autenticado
@@ -719,92 +704,59 @@ class OrderService {
             throw error;
         }
 
-        const session = await mongoose.startSession();
-
-        let completedOrder;
-
-        try {
-            await session.withTransaction(async () => {
-
-                // Buscar pedido asignado al delivery
-                const order = await Order.findOne({
-                    _id: orderId,
-                    delivery: deliveryId
-                }).session(session);
-
-                if (!order) {
-                    const error = new Error("Pedido no encontrado");
-                    error.statusCode = 404;
-                    throw error;
+        const completedOrder = await Order.findOneAndUpdate(
+            {
+                _id: orderId,
+                delivery: deliveryId,
+                status: ORDER_STATUS.IN_PROGRESS
+            },
+            {
+                $set: {
+                    status: ORDER_STATUS.COMPLETED,
+                    completedAt: new Date()
                 }
+            },
+            { new: true, runValidators: true }
+        );
 
-                if (order.status !== ORDER_STATUS.IN_PROGRESS) {
-                    const error = new Error(
-                        "Solo se pueden completar pedidos en estado InProgress"
-                    );
-                    error.statusCode = 400;
-                    throw error;
-                }
-
-                // Actualizar pedido
-                completedOrder = await Order.findOneAndUpdate(
-                    {
-                        _id: orderId,
-                        delivery: deliveryId,
-                        status: ORDER_STATUS.IN_PROGRESS
-                    },
-                    {
-                        $set: {
-                            status: ORDER_STATUS.COMPLETED,
-                            completedAt: new Date()
-                        }
-                    },
-                    {
-                        new: true,
-                        runValidators: true,
-                        session
-                    }
-                );
-
-                if (!completedOrder) {
-                    const error = new Error(
-                        "No fue posible completar el pedido"
-                    );
-                    error.statusCode = 409;
-                    throw error;
-                }
-
-                // Liberar delivery
-                const delivery = await User.findOneAndUpdate(
-                    {
-                        _id: deliveryId,
-                        role: ROLES.DELIVERY
-                    },
-                    {
-                        $set: {
-                            isAvailable: true
-                        }
-                    },
-                    {
-                        new: true,
-                        session
-                    }
-                );
-
-                if (!delivery) {
-                    const error = new Error(
-                        "No se encontró el delivery asignado"
-                    );
-                    error.statusCode = 404;
-                    throw error;
-                }
+        if (!completedOrder) {
+            const order = await Order.findOne({
+                _id: orderId,
+                delivery: deliveryId
             });
 
-            return completedOrder;
+            if (!order) {
+                const error = new Error("Pedido no encontrado");
+                error.statusCode = 404;
+                throw error;
+            }
 
-        } finally {
-            await session.endSession();
+            // Reintento tras un fallo previo: liberar al delivery si quedó ocupado
+            const hasActiveOrder = await Order.exists({
+                delivery: deliveryId,
+                status: ORDER_STATUS.IN_PROGRESS
+            });
+
+            if (!hasActiveOrder) {
+                await User.updateOne(
+                    { _id: deliveryId, role: ROLES.DELIVERY },
+                    { $set: { isAvailable: true } }
+                );
+            }
+
+            const error = new Error(
+                "Solo se pueden completar pedidos en estado InProgress"
+            );
+            error.statusCode = 400;
+            throw error;
         }
+
+        await User.updateOne(
+            { _id: deliveryId, role: ROLES.DELIVERY },
+            { $set: { isAvailable: true } }
+        );
+
+        return completedOrder;
     }
 
 
