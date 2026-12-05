@@ -12,12 +12,8 @@ const options = {
         },
         servers: [
             {
-                url: "http://localhost:3000",
-                description: "Development Server"
-            },
-            {
                 url: "http://localhost:3001",
-                description: "QA Server"
+                description: "Servidor local (development o qa)"
             }
         ],
         components: {
