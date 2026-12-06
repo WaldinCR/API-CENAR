@@ -1,6 +1,6 @@
 
 import express from "express";
-import { rateLimit } from "express-rate-limit";
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 
 import * as controller from "../controllers/authController.js";
 
@@ -19,12 +19,13 @@ import {
 
 const router = express.Router();
 
-function createLimiter(limit) {
+function createLimiter(limit, options = {}) {
     return rateLimit({
         windowMs: 15 * 60 * 1000,
         limit,
         standardHeaders: true,
         legacyHeaders: false,
+        ...options,
 
         handler: (req, res) => {
             return res.status(429).json({
@@ -34,7 +35,18 @@ function createLimiter(limit) {
     });
 }
 
-const loginLimiter = createLimiter(10);
+// Solo cuentan los intentos fallidos, por IP y cuenta; así varios usuarios de la misma red no se bloquean entre sí
+const loginLimiter = createLimiter(10, {
+    skipSuccessfulRequests: true,
+    keyGenerator: req => {
+        const account = typeof req.body?.userNameOrEmail === "string"
+            ? req.body.userNameOrEmail.trim().toLowerCase()
+            : "";
+
+        return `${ipKeyGenerator(req.ip)}|${account}`;
+    }
+});
+const loginIpLimiter = createLimiter(100, { skipSuccessfulRequests: true });
 const registrationLimiter = createLimiter(10);
 const recoveryLimiter = createLimiter(5);
 const confirmationLimiter = createLimiter(20);
@@ -49,6 +61,7 @@ const confirmationLimiter = createLimiter(20);
 // Iniciar sesión
 router.post(
     "/login",
+    loginIpLimiter,
     loginLimiter,
     loginValidator,
     validateRequest,
@@ -80,7 +93,7 @@ router.post(
  *       400:
  *         description: Datos inválidos
  *       401:
- *         description: Credenciales incorrectas
+ *         description: Credenciales incorrectas o cuenta inactiva
  *       429:
  *         description: Demasiadas solicitudes
  */
