@@ -66,6 +66,14 @@ router.post(
  *         application/json:
  *           schema:
  *             type: object
+ *             required: [userNameOrEmail, password]
+ *             properties:
+ *               userNameOrEmail:
+ *                 type: string
+ *                 example: admin
+ *               password:
+ *                 type: string
+ *                 example: P@ssw0rd!
  *     responses:
  *       200:
  *         description: Inicio de sesión exitoso
@@ -173,6 +181,17 @@ router.post(
  *   post:
  *     tags: [Auth]
  *     summary: Solicitar recuperación de contraseña
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [userNameOrEmail]
+ *             properties:
+ *               userNameOrEmail:
+ *                 type: string
+ *                 example: usuario@correo.com
  *     responses:
  *       200:
  *         description: Solicitud procesada
@@ -211,6 +230,17 @@ router.post(
  *   post:
  *     tags: [Auth]
  *     summary: Reenviar activación de cuenta
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [userNameOrEmail]
+ *             properties:
+ *               userNameOrEmail:
+ *                 type: string
+ *                 example: usuario@correo.com
  *     responses:
  *       200:
  *         description: Solicitud procesada
