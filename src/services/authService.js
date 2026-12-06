@@ -138,8 +138,8 @@ async function login(identifier, password) {
 
     if (!user.isActive) {
         throw createError(
-            'La cuenta se encuentra inactiva.',
-            403
+            'Su cuenta está inactiva. Revise su correo para activarla o contacte a un administrador.',
+            401
         );
     }
 
@@ -153,7 +153,7 @@ async function login(identifier, password) {
         if (!commerce) {
             throw createError(
                 'El comercio no esta disponible.',
-                403
+                401
             );
         }
 
