@@ -9,12 +9,9 @@ class AddressController {
             // Temporalmente recibimos el ID mediante req.user
             const clientId = req.user.id;
 
-            const addresses = await addressService.getAll(clientId);
+            const result = await addressService.getAll(clientId, req.query);
 
-            return res.status(200).json({
-                success: true,
-                data: addresses
-            });
+            return res.status(200).json(result);
         } catch (error) {
             next(error);
         }

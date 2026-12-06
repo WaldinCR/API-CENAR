@@ -18,11 +18,11 @@ Módulos responsables de la autenticación, seguridad, gestión de perfiles y ad
 | POST | `/api/auth/resend-activation` |
 | GET | `/api/auth/commerce-types` |
 
-El login recibe `identifier` y `password` y retorna el token JWT, su fecha de expiración y los datos básicos del usuario.
+El login recibe `userNameOrEmail` y `password` y retorna el token JWT, su fecha de expiración y los datos básicos del usuario.
 
 Los usuarios registrados inicialmente permanecen inactivos hasta confirmar su correo electrónico.
 
-Los registros de clientes y deliveries reciben la imagen mediante el campo `photo`. Los comercios utilizan `logo`.
+Los registros de clientes y deliveries reciben la imagen mediante el campo `profileImage`. Los comercios utilizan `logo`.
 
 ## Account
 

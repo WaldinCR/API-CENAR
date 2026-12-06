@@ -14,10 +14,10 @@ function handleError(error, res, next) {
 
 async function login(req, res, next) {
     try {
-        const { identifier, password } = req.body;
+        const { userNameOrEmail, password } = req.body;
 
         const result = await authService.login(
-            identifier,
+            userNameOrEmail,
             password
         );
 
@@ -120,7 +120,7 @@ async function confirmEmail(req, res, next) {
 async function forgotPassword(req, res, next) {
     try {
         await authService.forgotPassword(
-            req.body.identifier
+            req.body.userNameOrEmail
         );
 
         return res.status(200).json({
@@ -158,7 +158,7 @@ async function resetPassword(req, res, next) {
 async function resendActivation(req, res, next) {
     try {
         await authService.resendActivation(
-            req.body.identifier
+            req.body.userNameOrEmail
         );
 
         return res.status(200).json({

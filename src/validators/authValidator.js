@@ -3,8 +3,8 @@ import { body } from "express-validator";
 
 import { TIME_PATTERN } from "../models/constants.model.js";
 
-function identifierValidator() {
-    return body("identifier")
+function userNameOrEmailValidator() {
+    return body("userNameOrEmail")
         .isString()
         .withMessage("El correo o usuario es requerido.")
         .bail()
@@ -92,7 +92,7 @@ function commonRegistrationValidators() {
 }
 
 const loginValidator = [
-    identifierValidator(),
+    userNameOrEmailValidator(),
 
     body("password")
         .isString()
@@ -183,7 +183,7 @@ const confirmEmailValidator = [
 ];
 
 const forgotPasswordValidator = [
-    identifierValidator()
+    userNameOrEmailValidator()
 ];
 
 const resetPasswordValidator = [

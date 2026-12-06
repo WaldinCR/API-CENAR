@@ -23,7 +23,7 @@ const router = Router();
 function uploadProfileImage(req, res, next) {
     const field = req.user.role === ROLES.COMMERCE
         ? "logo"
-        : "photo";
+        : "profileImage";
 
     return single(field)(req, res, next);
 }
@@ -58,14 +58,34 @@ router.get(
  *   patch:
  *     tags: [Account]
  *     summary: Actualizar información de la cuenta
+ *     description: Client y Delivery envían firstName, lastName, phone y profileImage (opcional). Commerce envía email, phone, openingTime, closingTime y logo (opcional).
  *     security:
  *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             type: object
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *               lastName:
+ *                 type: string
+ *               phone:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               openingTime:
+ *                 type: string
+ *               closingTime:
+ *                 type: string
+ *               profileImage:
+ *                 type: string
+ *                 format: binary
+ *               logo:
+ *                 type: string
+ *                 format: binary
  *     responses:
  *       200:
  *         description: Cuenta actualizada
