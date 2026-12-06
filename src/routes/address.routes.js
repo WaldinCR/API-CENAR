@@ -4,6 +4,7 @@ import addressController from "../controllers/address.controller.js";
 import validateMiddleware from "../middlewares/validate.middleware.js";
 
 import {
+    listAddressesValidator,
     addressIdValidator,
     createAddressValidator,
     updateAddressValidator
@@ -24,7 +25,12 @@ router.use(
 );
 
 // GET /api/addresses
-router.get("/", addressController.getAll);
+router.get(
+    "/",
+    listAddressesValidator,
+    validateMiddleware,
+    addressController.getAll
+);
 /**
  * @swagger
  * /api/addresses:
@@ -33,9 +39,38 @@ router.get("/", addressController.getAll);
  *     tags: [Addresses]
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: city
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *       - in: query
+ *         name: pageSize
+ *         schema:
+ *           type: integer
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *           enum: [label, city, createdAt]
+ *       - in: query
+ *         name: sortDirection
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
  *     responses:
  *       200:
- *         description: Direcciones obtenidas correctamente
+ *         description: Listado paginado de direcciones
+ *       400:
+ *         description: Parámetros inválidos
  *       401:
  *         description: No autenticado
  *       403:
