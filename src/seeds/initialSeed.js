@@ -1,9 +1,31 @@
 
 import {
+    Role,
     User,
     Configuration,
     ROLES
 } from "../models/index.model.js";
+
+const ROLE_DESCRIPTIONS = {
+    [ROLES.ADMIN]: "Administrador del sistema",
+    [ROLES.CLIENT]: "Cliente que realiza pedidos",
+    [ROLES.DELIVERY]: "Repartidor que entrega pedidos",
+    [ROLES.COMMERCE]: "Comercio que recibe pedidos"
+};
+
+async function seedRoles() {
+    await Promise.all(
+        Object.values(ROLES).map(name =>
+            Role.updateOne(
+                { name },
+                { $setOnInsert: { name, description: ROLE_DESCRIPTIONS[name] } },
+                { upsert: true, runValidators: true }
+            )
+        )
+    );
+
+    console.log("Roles por defecto verificados.");
+}
 
 import {
     hashPassword,
@@ -81,6 +103,7 @@ async function seedConfiguration() {
 }
 
 async function runSeed() {
+    await seedRoles();
     await seedAdmin();
     await seedConfiguration();
 
@@ -90,6 +113,7 @@ async function runSeed() {
 }
 
 export {
+    seedRoles,
     seedAdmin,
     seedConfiguration,
     runSeed

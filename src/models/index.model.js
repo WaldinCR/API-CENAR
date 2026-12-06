@@ -1,3 +1,4 @@
+export { default as Role } from './Role.model.js';
 export { default as User } from './User.model.js';
 export { default as CommerceType } from './CommerceType.model.js';
 export { default as Commerce } from './Commerce.model.js';

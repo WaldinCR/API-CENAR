@@ -28,6 +28,7 @@ Los roles son un enum en `User.role`. El seed (#6) crea el admin por defecto con
 
 | Modelo | Campos principales | Índices / reglas |
 |---|---|---|
+| **Role** | name (`Admin`, `Client`, `Delivery`, `Commerce`), description | `name` único; el seed crea los 4 roles |
 | **User** | firstName, lastName (requeridos salvo Commerce), userName, email, password, phone, nationalId, profileImage, role, isActive, isDefault, isAvailable | `userName` único sin distinguir mayúsculas; `email` único y en minúsculas |
 | **Commerce** | user, name, description, logo, openingTime, closingTime (`HH:mm`), commerceType | un Commerce por User |
 | **CommerceType** | name, description, icon | `name` único sin distinguir mayúsculas |
