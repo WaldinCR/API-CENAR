@@ -5,6 +5,14 @@ import {
     Product
 } from "../models/index.model.js";
 import { deleteUnusedProductImage } from "./productImage.service.js";
+import {
+    getPaginationOptions,
+    createPaginationResponse
+} from "../utils/pagination.js";
+import {
+    getSortOptions,
+    getSearchFilter
+} from "../utils/apiFeatures.js";
 
 class CategoryService {
 
@@ -37,25 +45,45 @@ class CategoryService {
         return duplicate;
     }
 
-    async getAll(userId) {
+    async getAll(userId, query = {}) {
         const commerce = await this.getOwnCommerce(userId);
 
-        const [categories, counts] = await Promise.all([
-            Category.find({ commerce: commerce._id }).sort({ name: 1 }),
-            Product.aggregate([
-                { $match: { commerce: commerce._id } },
-                { $group: { _id: "$category", total: { $sum: 1 } } }
-            ])
+        const { page, pageSize, skip, limit } = getPaginationOptions(query);
+
+        const filter = {
+            commerce: commerce._id,
+            ...getSearchFilter(query.search, ["name", "description"])
+        };
+
+        const sortOptions = getSortOptions(query, ["name", "createdAt"]);
+
+        const sort = Object.keys(sortOptions).length
+            ? { ...sortOptions, _id: 1 }
+            : { name: 1, _id: 1 };
+
+        const [categories, total] = await Promise.all([
+            Category.find(filter).sort(sort).skip(skip).limit(limit),
+            Category.countDocuments(filter)
+        ]);
+
+        const counts = await Product.aggregate([
+            { $match: { category: { $in: categories.map(category => category._id) } } },
+            { $group: { _id: "$category", total: { $sum: 1 } } }
         ]);
 
         const totals = new Map(
             counts.map(item => [String(item._id), item.total])
         );
 
-        return categories.map(category => ({
-            ...category.toJSON(),
-            productCount: totals.get(String(category._id)) || 0
-        }));
+        return createPaginationResponse({
+            data: categories.map(category => ({
+                ...category.toJSON(),
+                productCount: totals.get(String(category._id)) || 0
+            })),
+            total,
+            page,
+            pageSize
+        });
     }
 
     async getById(userId, id) {

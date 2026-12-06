@@ -6,12 +6,9 @@ class CategoryController {
     // GET /api/categories
     async getAll(req, res, next) {
         try {
-            const categories = await categoryService.getAll(req.user.id);
+            const result = await categoryService.getAll(req.user.id, req.query);
 
-            return res.status(200).json({
-                success: true,
-                data: categories
-            });
+            return res.status(200).json(result);
         } catch (error) {
             next(error);
         }

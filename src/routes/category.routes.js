@@ -4,6 +4,7 @@ import categoryController from "../controllers/category.controller.js";
 import validateMiddleware from "../middlewares/validate.middleware.js";
 
 import {
+    listCategoriesValidator,
     categoryIdValidator,
     createCategoryValidator,
     updateCategoryValidator
@@ -51,15 +52,45 @@ router.use(
  *     tags: [Categories]
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *       - in: query
+ *         name: pageSize
+ *         schema:
+ *           type: integer
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *           enum: [name, createdAt]
+ *       - in: query
+ *         name: sortDirection
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
  *     responses:
  *       200:
- *         description: Categorías obtenidas (incluye productCount)
+ *         description: Listado paginado (incluye productCount)
+ *       400:
+ *         description: Parámetros inválidos
  *       401:
  *         description: No autenticado
  *       403:
  *         description: Solo rol Commerce
  */
-router.get("/", categoryController.getAll);
+router.get(
+    "/",
+    listCategoriesValidator,
+    validateMiddleware,
+    categoryController.getAll
+);
 
 /**
  * @swagger
