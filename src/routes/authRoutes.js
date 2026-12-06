@@ -89,7 +89,7 @@ router.post(
 router.post(
     "/register-client",
     registrationLimiter,
-    single("photo"),
+    single("profileImage"),
     registerPersonValidator,
     validateRequest,
     controller.registerClient
@@ -100,6 +100,31 @@ router.post(
  *   post:
  *     tags: [Auth]
  *     summary: Registrar cliente
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [firstName, lastName, userName, email, password, confirmPassword, phone, profileImage]
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *               lastName:
+ *                 type: string
+ *               userName:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               confirmPassword:
+ *                 type: string
+ *               phone:
+ *                 type: string
+ *               profileImage:
+ *                 type: string
+ *                 format: binary
  *     responses:
  *       201:
  *         description: Cliente registrado
@@ -111,7 +136,7 @@ router.post(
 router.post(
     "/register-delivery",
     registrationLimiter,
-    single("photo"),
+    single("profileImage"),
     registerPersonValidator,
     validateRequest,
     controller.registerDelivery
@@ -122,6 +147,31 @@ router.post(
  *   post:
  *     tags: [Auth]
  *     summary: Registrar repartidor
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [firstName, lastName, userName, email, password, confirmPassword, phone, profileImage]
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *               lastName:
+ *                 type: string
+ *               userName:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               confirmPassword:
+ *                 type: string
+ *               phone:
+ *                 type: string
+ *               profileImage:
+ *                 type: string
+ *                 format: binary
  *     responses:
  *       201:
  *         description: Repartidor registrado
@@ -144,6 +194,37 @@ router.post(
  *   post:
  *     tags: [Auth]
  *     summary: Registrar comercio
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [userName, email, password, confirmPassword, name, phone, openingTime, closingTime, commerceTypeId, logo]
+ *             properties:
+ *               userName:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               confirmPassword:
+ *                 type: string
+ *               name:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *               phone:
+ *                 type: string
+ *               openingTime:
+ *                 type: string
+ *               closingTime:
+ *                 type: string
+ *               commerceTypeId:
+ *                 type: string
+ *               logo:
+ *                 type: string
+ *                 format: binary
  *     responses:
  *       201:
  *         description: Comercio registrado
@@ -161,6 +242,16 @@ router.get(
  *   post:
  *     tags: [Auth]
  *     summary: Confirmar correo electrónico
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [token]
+ *             properties:
+ *               token:
+ *                 type: string
  *     responses:
  *       200:
  *         description: Correo confirmado
@@ -210,6 +301,20 @@ router.post(
  *   post:
  *     tags: [Auth]
  *     summary: Restablecer contraseña
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [token, password, confirmPassword]
+ *             properties:
+ *               token:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               confirmPassword:
+ *                 type: string
  *     responses:
  *       200:
  *         description: Contraseña actualizada

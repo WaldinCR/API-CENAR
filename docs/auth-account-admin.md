@@ -22,7 +22,7 @@ El login recibe `userNameOrEmail` y `password` y retorna el token JWT, su fecha 
 
 Los usuarios registrados inicialmente permanecen inactivos hasta confirmar su correo electrónico.
 
-Los registros de clientes y deliveries reciben la imagen mediante el campo `photo`. Los comercios utilizan `logo`.
+Los registros de clientes y deliveries reciben la imagen mediante el campo `profileImage`. Los comercios utilizan `logo`.
 
 ## Account
 
