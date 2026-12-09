@@ -48,7 +48,8 @@ const orderSchema = new Schema({
     seedKey: {
         type: String,
         trim: true,
-        select: false
+        unique: true,
+        sparse: true
     },
     client: {
         type: Schema.Types.ObjectId,
@@ -118,14 +119,6 @@ orderSchema.virtual('productCount').get(function () {
         0
     );
 });
-
-orderSchema.index(
-    { seedKey: 1 },
-    {
-        unique: true,
-        sparse: true
-    }
-);
 
 orderSchema.index({ client: 1, createdAt: -1 });
 orderSchema.index({ commerce: 1, createdAt: -1 });
