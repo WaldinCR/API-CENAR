@@ -244,6 +244,16 @@ router.post(
  *       400:
  *         description: Datos inválidos
  */
+/**
+ * @swagger
+ * /api/auth/commerce-types:
+ *   get:
+ *     summary: Listar tipos de comercio para el registro de comercios
+ *     tags: [Auth]
+ *     responses:
+ *       200:
+ *         description: Lista de tipos de comercio (id, nombre e icono)
+ */
 // Consultar tipos de comercio
 router.get(
     "/commerce-types",
