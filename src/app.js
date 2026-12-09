@@ -10,6 +10,7 @@ import errorMiddleware from "./middlewares/error.middleware.js";
 import { UPLOADS_DIR } from "./services/fileStorageService.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
 // Security and global middlewares
 app.use(helmet());
