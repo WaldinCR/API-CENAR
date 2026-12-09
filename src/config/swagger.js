@@ -10,12 +10,16 @@ const options = {
             version: "1.0.0",
             description: "API REST para la plataforma ApiCenar"
         },
-        servers: [
-            {
-                url: "http://localhost:3001",
-                description: "Servidor local (development o qa)"
-            }
-        ],
+servers: [
+    {
+        url: "http://localhost:3001",
+        description: "Servidor local (development o qa)"
+    },
+    {
+        url: "https://api-cenar-production-d9f63f74.up.railway.app",
+        description: "Servidor de producción (Railway)"
+    }
+],
         components: {
             securitySchemes: {
                 bearerAuth: {
