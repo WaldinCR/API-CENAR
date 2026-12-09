@@ -3,9 +3,7 @@
   "version": "1.0.0",
   "description": "API REST de AppCenar con Node.js, Express, MongoDB y JWT",
   "main": "index.js",
-
- 
-"scripts": {
+  "scripts": {
     "dev": "cross-env NODE_ENV=development nodemon src/server.js",
     "qa": "cross-env NODE_ENV=qa nodemon src/server.js",
     "start": "cross-env NODE_ENV=production node src/server.js",
@@ -15,9 +13,7 @@
     "seed:demo": "cross-env NODE_ENV=development node src/seeds/run-demo.js",
     "seed:demo:qa": "cross-env NODE_ENV=qa node src/seeds/run-demo.js",
     "seed:demo:production": "cross-env NODE_ENV=production node src/seeds/run-demo.js"
-},
-
-
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/WaldinCR/API-CENAR.git"
@@ -42,7 +38,6 @@
     "mongoose": "^9.13.1",
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
-    "nodemailer": "^10.6.1",
     "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
   },
