@@ -10,9 +10,9 @@
     "start": "node src/server.js",
     "seed": "cross-env NODE_ENV=development node src/seeds/run.js",
     "seed:qa": "cross-env NODE_ENV=qa node src/seeds/run.js",
-    "seed:production": "cross-env NODE_ENV=production node src/seeds/run.js"
+    "seed:production": "node src/seeds/run.js"
   },
-  
+
   "repository": {
     "type": "git",
     "url": "git+https://github.com/WaldinCR/API-CENAR.git"
