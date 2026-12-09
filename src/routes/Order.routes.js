@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 import orderController from "../controllers/Order.controller.js";
@@ -17,12 +16,7 @@ import {
 
 const router = Router();
 
-// Todas las rutas requieren autenticación
 router.use(authenticate);
-
-// ==========================================
-// CLIENT
-// ==========================================
 
 /**
  * @swagger
@@ -75,7 +69,6 @@ router.use(authenticate);
  *       404:
  *         description: Dirección, producto o comercio no encontrado
  */
-// Crear pedido
 router.post(
     "/",
     requireRole(ROLES.CLIENT),
@@ -124,7 +117,6 @@ router.post(
  *       403:
  *         description: Rol no autorizado
  */
-// Listar pedidos del cliente
 router.get(
     "/my-orders",
     requireRole(ROLES.CLIENT),
@@ -155,16 +147,11 @@ router.get(
  *       403:
  *         description: Rol no autorizado
  */
-// Obtener detalle de un pedido del cliente
 router.get(
     "/my-orders/:id",
     requireRole(ROLES.CLIENT),
     orderController.getMyOrderById
 );
-
-// ==========================================
-// COMMERCE
-// ==========================================
 
 /**
  * @swagger
@@ -206,7 +193,6 @@ router.get(
  *       403:
  *         description: Rol no autorizado
  */
-// Listar pedidos del comercio
 router.get(
     "/commerce",
     requireRole(ROLES.COMMERCE),
@@ -238,7 +224,6 @@ router.get(
  *       403:
  *         description: Rol no autorizado
  */
-// Obtener detalle de un pedido del comercio
 router.get(
     "/commerce/:id",
     requireRole(ROLES.COMMERCE),
@@ -274,16 +259,11 @@ router.get(
  *       403:
  *         description: Rol no autorizado
  */
-// Asignar delivery automáticamente
 router.patch(
     "/:id/assign-delivery",
     requireRole(ROLES.COMMERCE),
     orderController.assignDelivery
 );
-
-// ==========================================
-// DELIVERY
-// ==========================================
 
 /**
  * @swagger
@@ -325,7 +305,6 @@ router.patch(
  *       403:
  *         description: Rol no autorizado
  */
-// Listar pedidos asignados al delivery
 router.get(
     "/delivery",
     requireRole(ROLES.DELIVERY),
@@ -357,7 +336,6 @@ router.get(
  *       403:
  *         description: Rol no autorizado
  */
-// Obtener detalle de un pedido asignado
 router.get(
     "/delivery/:id",
     requireRole(ROLES.DELIVERY),
@@ -391,7 +369,6 @@ router.get(
  *       403:
  *         description: Rol no autorizado
  */
-// Completar pedido
 router.patch(
     "/:id/complete",
     requireRole(ROLES.DELIVERY),

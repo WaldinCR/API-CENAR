@@ -1,9 +1,7 @@
-
 import FavoriteService from "../services/Favorite.Service.js";
 
 class FavoriteController {
 
-    // GET /api/favorites
     async getAll(req, res, next) {
         try {
             const result = await FavoriteService.getAll(
@@ -17,7 +15,6 @@ class FavoriteController {
         }
     }
 
-    // POST /api/favorites
     async create(req, res, next) {
         try {
             const favorite = await FavoriteService.create(
@@ -35,7 +32,6 @@ class FavoriteController {
         }
     }
 
-    // DELETE /api/favorites/:commerceId
     async delete(req, res, next) {
         try {
             await FavoriteService.delete(

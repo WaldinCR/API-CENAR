@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import addressController from "../controllers/address.controller.js";
 import validateMiddleware from "../middlewares/validate.middleware.js";
@@ -24,7 +23,6 @@ router.use(
     requireRole(ROLES.CLIENT)
 );
 
-// GET /api/addresses
 router.get(
     "/",
     listAddressesValidator,
@@ -76,7 +74,6 @@ router.get(
  *       403:
  *         description: No tiene permisos de cliente
  */
-// GET /api/addresses/:id
 router.get(
     "/:id",
     addressIdValidator,
@@ -107,7 +104,6 @@ router.get(
  *       404:
  *         description: Dirección no encontrada
  */
-// POST /api/addresses
 router.post(
     "/",
     createAddressValidator,
@@ -158,7 +154,6 @@ router.post(
  *       401:
  *         description: No autenticado
  */
-// PUT /api/addresses/:id
 router.put(
     "/:id",
     updateAddressValidator,
@@ -212,7 +207,6 @@ router.put(
  *       404:
  *         description: Dirección no encontrada
  */
-// DELETE /api/addresses/:id
 router.delete(
     "/:id",
     addressIdValidator,

@@ -1,12 +1,9 @@
-
 import addressService from "../services/Address.service.js";
 
 class AddressController {
 
-    // GET /api/addresses
     async getAll(req, res, next) {
         try {
-            // Temporalmente recibimos el ID mediante req.user
             const clientId = req.user.id;
 
             const result = await addressService.getAll(clientId, req.query);
@@ -17,7 +14,6 @@ class AddressController {
         }
     }
 
-    // GET /api/addresses/:id
     async getById(req, res, next) {
         try {
             const clientId = req.user.id;
@@ -34,7 +30,6 @@ class AddressController {
         }
     }
 
-    // POST /api/addresses
     async create(req, res, next) {
         try {
             const clientId = req.user.id;
@@ -54,7 +49,6 @@ class AddressController {
         }
     }
 
-    // PUT /api/addresses/:id
     async update(req, res, next) {
         try {
             const clientId = req.user.id;
@@ -76,7 +70,6 @@ class AddressController {
         }
     }
 
-    // DELETE /api/addresses/:id
     async delete(req, res, next) {
         try {
             const clientId = req.user.id;

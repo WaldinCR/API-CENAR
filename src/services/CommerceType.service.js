@@ -1,4 +1,3 @@
-
 import {
     CommerceType,
     Commerce,
@@ -153,8 +152,7 @@ class CommerceTypeService {
         return type;
     }
 
-    // Borrado físico en cascada (docs/modelos.md, punto 6). El tipo se borra al final:
-    // si algo falla a mitad, responde 500 y repetir el DELETE termina el trabajo.
+    // Borrado físico en cascada; el tipo se borra al final para poder repetir el DELETE si algo falla
     async delete(id) {
         const type = await CommerceType.findById(id);
 

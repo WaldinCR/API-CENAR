@@ -1,5 +1,3 @@
-
-
 /**
  * @swagger
  * tags:
@@ -158,7 +156,6 @@ import {
 
 const router = Router();
 
-// Authentication and administrator authorization
 router.use(
     authenticate,
     requireRole(ROLES.ADMIN)
@@ -171,7 +168,6 @@ router.use((req, res, next) => {
     return next();
 });
 
-// List clients
 router.get(
     "/clients",
     listUsersValidator,
@@ -179,7 +175,6 @@ router.get(
     controller.listClients
 );
 
-// List delivery users
 router.get(
     "/deliveries",
     listUsersValidator,
@@ -187,7 +182,6 @@ router.get(
     controller.listDeliveries
 );
 
-// List commerces
 router.get(
     "/commerces",
     listUsersValidator,
@@ -195,7 +189,6 @@ router.get(
     controller.listCommerces
 );
 
-// List administrators
 router.get(
     "/admins",
     listUsersValidator,
@@ -203,7 +196,6 @@ router.get(
     controller.listAdmins
 );
 
-// Create administrator
 router.post(
     "/admins",
     createAdminValidator,
@@ -211,7 +203,6 @@ router.post(
     controller.createAdmin
 );
 
-// Update administrator
 router.put(
     "/admins/:id",
     updateAdminValidator,
@@ -219,7 +210,6 @@ router.put(
     controller.updateAdmin
 );
 
-// Activate or deactivate user
 router.patch(
     "/:id/status",
     updateStatusValidator,

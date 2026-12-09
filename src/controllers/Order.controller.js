@@ -1,9 +1,7 @@
-
 import orderService from "../services/Order.service.js";
 
 class OrderController {
 
-    // Crear un pedido
     async create(req, res, next) {
         try {
             const order = await orderService.create(
@@ -44,7 +42,6 @@ class OrderController {
         next(error);
     }
 }
-    // Obtener detalle de un pedido
     async getMyOrderById(req, res, next) {
         try {
             const order = await orderService.getMyOrderById(
@@ -62,8 +59,6 @@ class OrderController {
         }
     }
 
-
-    // Obtener pedidos del comercio autenticado
     async getCommerceOrders(req, res, next) {
         try {
             const orders = await orderService.getCommerceOrders(
@@ -78,8 +73,6 @@ class OrderController {
         }
     }
 
-
-    // Obtener detalle de un pedido del comercio
     async getCommerceOrderById(req, res, next) {
         try {
             const order = await orderService.getCommerceOrderById(
@@ -97,7 +90,6 @@ class OrderController {
         }
     }
 
-    // Asignar delivery a un pedido
     async assignDelivery(req, res, next) {
         try {
             const order = await orderService.assignDelivery(
@@ -123,7 +115,6 @@ class OrderController {
         }
     }
 
-    // Obtener pedidos del delivery autenticado
     async getDeliveryOrders(req, res, next) {
         try {
             const orders = await orderService.getDeliveryOrders(
@@ -138,7 +129,6 @@ class OrderController {
         }
     }
 
-    // Obtener detalle de un pedido del delivery
     async getDeliveryOrderById(req, res, next) {
         try {
             const order = await orderService.getDeliveryOrderById(
@@ -156,7 +146,6 @@ class OrderController {
         }
     }
 
-    // Completar un pedido
     async completeOrder(req, res, next) {
         try {
             const order = await orderService.completeOrder(
@@ -178,8 +167,6 @@ class OrderController {
             next(error);
         }
     }
-
-
 
 }
 

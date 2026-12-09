@@ -1,14 +1,11 @@
-
 import Configuration from "../models/Configuration.model.js";
 
 class ConfigurationService {
 
-    // Obtener todas las configuraciones
     async getAll() {
         return await Configuration.find().sort({ key: 1 });
     }
 
-    // Obtener una configuración por su clave
     async getByKey(key) {
         const configuration = await Configuration.findOne({
             key: key.toUpperCase()
@@ -23,7 +20,6 @@ class ConfigurationService {
         return configuration;
     }
 
-    // Actualizar una configuración
     async update(key, value) {
         const normalizedKey = key.toUpperCase();
 
@@ -33,7 +29,6 @@ class ConfigurationService {
             throw error;
         }
 
-        // Validación específica para ITBIS
         if (normalizedKey === "ITBIS") {
             const percentage = Number(value);
 
@@ -64,7 +59,6 @@ class ConfigurationService {
         return configuration;
     }
 
-    // Obtener el porcentaje de ITBIS para calcular pedidos
     async getItbisPercentage() {
         const configuration = await this.getByKey("ITBIS");
         const percentage = Number(configuration.value);
