@@ -1,9 +1,7 @@
-
 import configurationService from "../services/Configuration.service.js";
 
 class ConfigurationController {
 
-    // GET /api/configurations
     async getAll(req, res, next) {
         try {
             const configurations = await configurationService.getAll();
@@ -17,7 +15,6 @@ class ConfigurationController {
         }
     }
 
-    // GET /api/configurations/:key
     async getByKey(req, res, next) {
         try {
             const { key } = req.params;
@@ -33,7 +30,6 @@ class ConfigurationController {
         }
     }
 
-    // PUT /api/configurations/:key
     async update(req, res, next) {
         try {
             const { key } = req.params;

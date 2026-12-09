@@ -1,9 +1,7 @@
-
 import categoryService from "../services/Category.service.js";
 
 class CategoryController {
 
-    // GET /api/categories
     async getAll(req, res, next) {
         try {
             const result = await categoryService.getAll(req.user.id, req.query);
@@ -14,7 +12,6 @@ class CategoryController {
         }
     }
 
-    // GET /api/categories/:id
     async getById(req, res, next) {
         try {
             const category = await categoryService.getById(
@@ -31,7 +28,6 @@ class CategoryController {
         }
     }
 
-    // POST /api/categories
     async create(req, res, next) {
         try {
             const category = await categoryService.create(
@@ -49,7 +45,6 @@ class CategoryController {
         }
     }
 
-    // PUT /api/categories/:id
     async update(req, res, next) {
         try {
             const category = await categoryService.update(
@@ -68,7 +63,6 @@ class CategoryController {
         }
     }
 
-    // DELETE /api/categories/:id
     async delete(req, res, next) {
         try {
             const result = await categoryService.delete(

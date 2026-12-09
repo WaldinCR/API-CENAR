@@ -1,9 +1,7 @@
-
 import productService from "../services/Product.service.js";
 
 class ProductController {
 
-    // GET /api/products
     async getAll(req, res, next) {
         try {
             const result = await productService.getAll(
@@ -17,7 +15,6 @@ class ProductController {
         }
     }
 
-    // GET /api/products/:id
     async getById(req, res, next) {
         try {
             const product = await productService.getById(
@@ -34,7 +31,6 @@ class ProductController {
         }
     }
 
-    // POST /api/products
     async create(req, res, next) {
         try {
             const product = await productService.create(
@@ -53,7 +49,6 @@ class ProductController {
         }
     }
 
-    // PUT /api/products/:id
     async update(req, res, next) {
         try {
             const product = await productService.update(
@@ -73,7 +68,6 @@ class ProductController {
         }
     }
 
-    // DELETE /api/products/:id
     async delete(req, res, next) {
         try {
             await productService.delete(req.user.id, req.params.id);

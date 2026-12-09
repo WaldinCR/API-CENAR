@@ -1,9 +1,7 @@
-
 import commerceCatalogService from "../services/commerce-catalog.service.js";
 
 class CommerceCatalogController {
 
-    // GET /api/commerce-types
     async getCommerceTypes(req, res, next) {
         try {
             const result = await commerceCatalogService.getCommerceTypes(req.query);
@@ -14,7 +12,6 @@ class CommerceCatalogController {
         }
     }
 
-    // GET /api/commerce
     async getCommerces(req, res, next) {
         try {
             const result = await commerceCatalogService.getCommerces(
@@ -28,7 +25,6 @@ class CommerceCatalogController {
         }
     }
 
-    // GET /api/commerce/:commerceId/catalog
     async getCatalog(req, res, next) {
         try {
             const catalog = await commerceCatalogService.getCatalog(

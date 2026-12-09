@@ -1,9 +1,7 @@
-
 import commerceTypeService from "../services/CommerceType.service.js";
 
 class CommerceTypeController {
 
-    // GET /api/admin/commerce-types
     async getAll(req, res, next) {
         try {
             const result = await commerceTypeService.getAll(req.query);
@@ -14,7 +12,6 @@ class CommerceTypeController {
         }
     }
 
-    // GET /api/admin/commerce-types/:id
     async getById(req, res, next) {
         try {
             const type = await commerceTypeService.getById(req.params.id);
@@ -28,7 +25,6 @@ class CommerceTypeController {
         }
     }
 
-    // POST /api/admin/commerce-types
     async create(req, res, next) {
         try {
             const type = await commerceTypeService.create(req.body, req.file);
@@ -43,7 +39,6 @@ class CommerceTypeController {
         }
     }
 
-    // PUT /api/admin/commerce-types/:id
     async update(req, res, next) {
         try {
             const type = await commerceTypeService.update(
@@ -62,7 +57,6 @@ class CommerceTypeController {
         }
     }
 
-    // DELETE /api/admin/commerce-types/:id
     async delete(req, res, next) {
         try {
             const deleted = await commerceTypeService.delete(req.params.id);

@@ -1,7 +1,5 @@
-
 import { query, param } from "express-validator";
 
-// GET /api/commerce-types
 export const getCommerceTypesValidator = [
     query("page")
         .optional()
@@ -29,7 +27,6 @@ export const getCommerceTypesValidator = [
         .withMessage("sortDirection debe ser asc o desc")
 ];
 
-// GET /api/commerce
 export const getCommercesValidator = [
     query("commerceTypeId")
         .optional()
@@ -62,7 +59,6 @@ export const getCommercesValidator = [
         .withMessage("sortDirection debe ser asc o desc")
 ];
 
-// GET /api/commerce/:commerceId/catalog
 export const getCommerceCatalogValidator = [
     param("commerceId")
         .notEmpty()

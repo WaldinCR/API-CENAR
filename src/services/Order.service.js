@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 import {
@@ -22,7 +21,6 @@ import { getSortOptions } from "../utils/apiFeatures.js";
 
 class OrderService {
 
-    // Validar estados oficiales de los pedidos
     validateOrderStatus(status) {
         if (
             status &&
@@ -37,18 +35,15 @@ class OrderService {
         }
     }
 
-    // Crear un pedido
     async create(clientId, orderData) {
         const { addressId, items } = orderData;
 
-        // Validar dirección
         if (!mongoose.Types.ObjectId.isValid(addressId)) {
             const error = new Error("ID de dirección inválido");
             error.statusCode = 400;
             throw error;
         }
 
-        // Validar que exista al menos un producto
         if (!Array.isArray(items) || items.length === 0) {
             const error = new Error(
                 "El pedido debe contener al menos un producto"
@@ -57,7 +52,6 @@ class OrderService {
             throw error;
         }
 
-        // Validar productos y cantidades
             for (const item of items) {
         if (!item || typeof item !== "object") {
             const error = new Error("Producto inválido en el pedido");
@@ -83,7 +77,6 @@ class OrderService {
         }
     }
 
-        // Verificar que la dirección pertenezca al cliente
         const address = await Address.findOne({
             _id: addressId,
             client: clientId
@@ -97,7 +90,6 @@ class OrderService {
             throw error;
         }
 
-        // Obtener los productos activos
         const productIds = items.map(item => item.productId);
 
         if (new Set(productIds.map(String)).size !== productIds.length) {
@@ -121,7 +113,6 @@ class OrderService {
             throw error;
         }
 
-        // Verificar que todos pertenezcan al mismo comercio
         const commerceIds = [
             ...new Set(products.map(product => product.commerce.toString()))
         ];
@@ -136,7 +127,6 @@ class OrderService {
 
         const commerceId = commerceIds[0];
 
-        // Verificar que el comercio exista
         const commerce = await Commerce.findById(commerceId);
 
         const commerceUserActive = commerce && await User.exists({
@@ -151,7 +141,6 @@ class OrderService {
             throw error;
         }
 
-        // Preparar los detalles del pedido
         let subtotal = 0;
 
         const orderItems = items.map(item => {
@@ -171,12 +160,10 @@ class OrderService {
             };
         });
 
-        // Redondear subtotal a dos decimales
         subtotal = Math.round(
             (subtotal + Number.EPSILON) * 100
         ) / 100;
 
-        // Obtener ITBIS vigente
         const itbisPercentage =
             await configurationService.getItbisPercentage();
 
@@ -197,7 +184,6 @@ class OrderService {
             reference: address.reference
         };
 
-        // Crear pedido
         const order = await Order.create({
             client: clientId,
             commerce: commerce._id,
@@ -214,7 +200,6 @@ class OrderService {
         return order;
     }
 
-    // Obtener pedidos del cliente autenticado
     async getMyOrders(clientId, query = {}) {
         const { page, pageSize, skip, limit } =
             getPaginationOptions(query);
@@ -223,14 +208,12 @@ class OrderService {
             client: clientId
         };
 
-            // Validar y filtrar por estado
             this.validateOrderStatus(query.status);
 
             if (query.status) {
                 filter.status = query.status;
             }
 
-        // Ordenamiento permitido
         const sortOptions = getSortOptions(query, [
             "createdAt",
             "total",
@@ -257,7 +240,6 @@ class OrderService {
             Order.countDocuments(filter)
         ]);
 
-        // Preparar los datos de respuesta
         const data = orders.map(order => ({
             id: order._id,
             commerce: order.commerce
@@ -283,8 +265,6 @@ class OrderService {
         });
     }
 
-
-    // Obtener detalle de un pedido del cliente
     async getMyOrderById(clientId, orderId) {
         if (!mongoose.Types.ObjectId.isValid(orderId)) {
             const error = new Error("ID de pedido inválido");
@@ -325,12 +305,10 @@ class OrderService {
         };
     }
 
-    // Obtener pedidos del comercio autenticado
     async getCommerceOrders(userId, query = {}) {
         const { page, pageSize, skip, limit } =
             getPaginationOptions(query);
 
-        // Buscar el comercio asociado al usuario autenticado
         const commerce = await Commerce.findOne({
             user: userId
         });
@@ -345,13 +323,11 @@ class OrderService {
             commerce: commerce._id
         };
 
-            // Validar y filtrar por estado
             this.validateOrderStatus(query.status);
 
             if (query.status) {
                 filter.status = query.status;
             }
-        // Ordenamiento permitido
         const sortOptions = getSortOptions(query, [
             "createdAt",
             "total",
@@ -398,7 +374,6 @@ class OrderService {
         });
     }
 
-    // Obtener detalle de un pedido del comercio
     async getCommerceOrderById(userId, orderId) {
         if (!mongoose.Types.ObjectId.isValid(orderId)) {
             const error = new Error("ID de pedido inválido");
@@ -463,7 +438,6 @@ class OrderService {
         };
     }
 
-    // Asignar delivery automáticamente
     async assignDelivery(userId, orderId) {
         if (!mongoose.Types.ObjectId.isValid(orderId)) {
             const error = new Error("ID de pedido inválido");
@@ -574,7 +548,6 @@ class OrderService {
         throw error;
     }
 
-    // Obtener pedidos del delivery autenticado
     async getDeliveryOrders(deliveryId, query = {}) {
         const { page, pageSize, skip, limit } =
             getPaginationOptions(query);
@@ -583,14 +556,12 @@ class OrderService {
             delivery: deliveryId
         };
 
-        // Validar y filtrar por estado
         this.validateOrderStatus(query.status);
 
         if (query.status) {
             filter.status = query.status;
         }
 
-        // Opciones de ordenamiento
         const sortOptions = getSortOptions(query, [
             "createdAt",
             "total",
@@ -645,7 +616,6 @@ class OrderService {
         });
     }
 
-    // Obtener detalle de un pedido asignado al delivery
     async getDeliveryOrderById(deliveryId, orderId) {
         if (!mongoose.Types.ObjectId.isValid(orderId)) {
             const error = new Error("ID de pedido inválido");
@@ -696,7 +666,6 @@ class OrderService {
         return response;
     }
 
-    // Completar un pedido
     async completeOrder(deliveryId, orderId) {
         if (!mongoose.Types.ObjectId.isValid(orderId)) {
             const error = new Error("ID de pedido inválido");
@@ -758,7 +727,6 @@ class OrderService {
 
         return completedOrder;
     }
-
 
 }
 

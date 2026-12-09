@@ -1,4 +1,3 @@
-
 import {
     Category,
     Commerce,
@@ -16,7 +15,6 @@ import {
 
 class CategoryService {
 
-    // Comercio del usuario autenticado (rol Commerce)
     async getOwnCommerce(userId) {
         const commerce = await Commerce.findOne({ user: userId }).select("_id");
 

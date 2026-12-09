@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 import FavoriteController from "../controllers/Favorite.controller.js";
@@ -20,13 +19,11 @@ import validateMiddleware from "../middlewares/validate.middleware.js";
 
 const router = Router();
 
-// Todos los endpoints requieren JWT y rol Client.
 router.use(
     authenticate,
     requireRole(ROLES.CLIENT)
 );
 
-// GET /api/favorites
 router.get(
     "/",
     getFavoritesValidator,
@@ -69,7 +66,6 @@ router.get(
  *         description: No tiene permisos de cliente
  */
 
-// POST /api/favorites
 router.post(
     "/",
     createFavoriteValidator,
@@ -113,7 +109,6 @@ router.post(
  *         description: El comercio ya está en favoritos
  */
 
-// DELETE /api/favorites/:commerceId
 router.delete(
     "/:commerceId",
     deleteFavoriteValidator,

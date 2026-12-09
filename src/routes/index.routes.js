@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 import authRoutes from "./authRoutes.js";
@@ -17,18 +16,14 @@ import commerceTypeRoutes from "./commerceType.routes.js";
 
 const router = Router();
 
-// Authentication
 router.use("/auth", authRoutes);
 
-// User account
 router.use("/account", accountRoutes);
 
-// Administration
 router.use("/admin/dashboard", adminDashboardRoutes);
 router.use("/admin/users", adminUsersRoutes);
 router.use("/admin/commerce-types", commerceTypeRoutes);
 
-// Other modules
 router.use("/addresses", addressRoutes);
 router.use("/configurations", configurationRoutes);
 router.use("/orders", orderRoutes);
@@ -36,7 +31,6 @@ router.use("/favorites", favoriteRoutes);
 router.use("/categories", categoryRoutes);
 router.use("/products", productRoutes);
 
-// Commerce catalog
 router.use("/", commerceCatalogRoutes);
 
 export default router;

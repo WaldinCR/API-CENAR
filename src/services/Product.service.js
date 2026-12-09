@@ -1,4 +1,3 @@
-
 import {
     Category,
     Product
@@ -157,7 +156,7 @@ class ProductService {
         return product;
     }
 
-    // Los pedidos conservan nombre, precio e imagen, por eso la imagen solo se borra si ningún pedido la usa
+    // La imagen solo se borra si ningún pedido la usa
     async delete(userId, id) {
         const commerce = await categoryService.getOwnCommerce(userId);
 

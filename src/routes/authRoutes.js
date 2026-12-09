@@ -1,4 +1,3 @@
-
 import express from "express";
 import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 
@@ -35,7 +34,7 @@ function createLimiter(limit, options = {}) {
     });
 }
 
-// Solo cuentan los intentos fallidos, por IP y cuenta; así varios usuarios de la misma red no se bloquean entre sí
+// Solo cuentan los intentos fallidos, por IP y cuenta
 const loginLimiter = createLimiter(10, {
     skipSuccessfulRequests: true,
     keyGenerator: req => {
@@ -58,7 +57,6 @@ const confirmationLimiter = createLimiter(20);
  *     description: Autenticación y gestión de cuentas
  */
 
-// Iniciar sesión
 router.post(
     "/login",
     loginIpLimiter,
@@ -98,7 +96,6 @@ router.post(
  *         description: Demasiadas solicitudes
  */
 
-// Registrar cliente
 router.post(
     "/register-client",
     registrationLimiter,
@@ -145,7 +142,6 @@ router.post(
  *         description: Datos inválidos
  */
 
-// Registrar delivery
 router.post(
     "/register-delivery",
     registrationLimiter,
@@ -192,7 +188,6 @@ router.post(
  *         description: Datos inválidos
  */
 
-// Registrar comercio
 router.post(
     "/register-commerce",
     registrationLimiter,
@@ -254,7 +249,6 @@ router.post(
  *       200:
  *         description: Lista de tipos de comercio (id, nombre e icono)
  */
-// Consultar tipos de comercio
 router.get(
     "/commerce-types",
     controller.getCommerceTypes
@@ -281,7 +275,6 @@ router.get(
  *       400:
  *         description: Token inválido o expirado
  */
-// Confirmar correo
 router.post(
     "/confirm-email",
     confirmationLimiter,
@@ -310,7 +303,6 @@ router.post(
  *       200:
  *         description: Solicitud procesada
  */
-// Recuperar contraseña
 router.post(
     "/forgot-password",
     recoveryLimiter,
@@ -344,7 +336,6 @@ router.post(
  *       400:
  *         description: Token inválido o expirado
  */
-// Restablecer contraseña
 router.post(
     "/reset-password",
     recoveryLimiter,
@@ -373,7 +364,6 @@ router.post(
  *       200:
  *         description: Solicitud procesada
  */
-// Reenviar activación
 router.post(
     "/resend-activation",
     recoveryLimiter,
