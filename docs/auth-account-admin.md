@@ -93,7 +93,6 @@ Los pedidos del día se calculan utilizando UTC-4.
 - mongoose
 - bcryptjs
 - jsonwebtoken
-- nodemailer
 - multer
 - express-validator
 - express-rate-limit
@@ -103,11 +102,9 @@ Los pedidos del día se calculan utilizando UTC-4.
 - JWT_SECRET
 - JWT_EXPIRES_IN
 - APP_BASE_URL
-- SMTP_HOST
-- SMTP_PORT
-- SMTP_USER
-- SMTP_PASS
-- SMTP_FROM
+- BREVO_API_KEY
+- MAIL_FROM_EMAIL
+- MAIL_FROM_NAME
 - UPLOADS_DIR
 - SEED_ADMIN_PASSWORD
 - SEED_ADMIN_USERNAME

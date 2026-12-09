@@ -1,22 +1,10 @@
-import nodemailer from 'nodemailer';
-
 export function getEmailConfig() {
-    const host = process.env.SMTP_HOST;
-    const port = Number(process.env.SMTP_PORT);
-    const user = process.env.SMTP_USER;
-    const pass = process.env.SMTP_PASS;
-    const from = process.env.SMTP_FROM;
+    const apiKey = process.env.BREVO_API_KEY;
+    const fromEmail = process.env.MAIL_FROM_EMAIL;
+    const fromName = process.env.MAIL_FROM_NAME || 'AppCenar';
     const baseUrl = process.env.APP_BASE_URL;
 
-    if (
-        !host ||
-        !Number.isInteger(port) ||
-        port < 1 ||
-        port > 65535 ||
-        !from ||
-        !baseUrl ||
-        Boolean(user) !== Boolean(pass)
-    ) {
+    if (!apiKey || !fromEmail || !baseUrl) {
         const error = new Error(
             'El servicio de correo no esta configurado.'
         );
@@ -32,15 +20,14 @@ export function getEmailConfig() {
     }
 
     return {
-        host,
-        port,
-        user,
-        pass,
-        from,
+        apiKey,
+        fromEmail,
+        fromName,
         baseUrl: url.href
     };
 }
 
+// Envia el correo con la API HTTP de Brevo
 async function sendTokenEmail(
     email,
     token,
@@ -50,28 +37,52 @@ async function sendTokenEmail(
 ) {
     const config = getEmailConfig();
 
-    const transporter = nodemailer.createTransport({
-        host: config.host,
-        port: config.port,
-        secure: config.port === 465,
-
-        auth: config.user
-            ? {
-                user: config.user,
-                pass: config.pass
-            }
-            : undefined
-    });
-
     const url = new URL(route, config.baseUrl);
     url.searchParams.set('token', token);
 
-    await transporter.sendMail({
-        from: config.from,
-        to: email,
-        subject,
-        text: `${message}\n\n${url.href}\n\nSi no solicitaste esta accion, ignora este mensaje.`
-    });
+    let response;
+
+    try {
+        response = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+                'api-key': config.apiKey,
+                'content-type': 'application/json',
+                accept: 'application/json'
+            },
+            body: JSON.stringify({
+                sender: {
+                    name: config.fromName,
+                    email: config.fromEmail
+                },
+                to: [{ email }],
+                subject,
+                textContent: `${message}
+
+${url.href}
+
+Si no solicitaste esta accion, ignora este mensaje.`
+            }),
+            signal: AbortSignal.timeout(15000)
+        });
+    } catch (error) {
+        const emailError = new Error(
+            `No fue posible enviar el correo: ${error.message}`
+        );
+
+        emailError.status = 502;
+        throw emailError;
+    }
+
+    if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        const emailError = new Error(
+            `No fue posible enviar el correo: ${body.message || response.status}`
+        );
+
+        emailError.status = 502;
+        throw emailError;
+    }
 }
 
 export async function sendActivationEmail(email, token) {
