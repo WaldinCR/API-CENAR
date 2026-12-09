@@ -7,9 +7,10 @@ import morgan from "morgan";
 import { setupSwagger } from "./config/swagger.js";
 import apiRoutes from "./routes/index.routes.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
-import { UPLOADS_DIR } from "./services/fileStorageService.js";
+import { UPLOADS_DIR, serveUpload } from "./services/fileStorageService.js";
 
 const app = express();
+
 app.set("trust proxy", 1);
 
 // Security and global middlewares
@@ -20,7 +21,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(morgan("dev"));
 
 // Static files
-app.use("/uploads", express.static(UPLOADS_DIR));
+app.use("/uploads", serveUpload, express.static(UPLOADS_DIR));
 
 // Swagger documentation
 setupSwagger(app);

@@ -1,3 +1,5 @@
+import nodemailer from 'nodemailer';
+
 export function getEmailConfig() {
     const apiKey = process.env.BREVO_API_KEY;
     const fromEmail = process.env.MAIL_FROM_EMAIL;
@@ -27,7 +29,59 @@ export function getEmailConfig() {
     };
 }
 
-// Envia el correo con la API HTTP de Brevo
+// Transporte de Nodemailer que entrega por la API HTTPS de Brevo (Railway bloquea SMTP)
+function createBrevoTransport(apiKey) {
+    return {
+        name: 'brevo-api',
+        version: '1.0.0',
+        send(mail, callback) {
+            mail.normalize(async (normalizeError, data) => {
+                if (normalizeError) {
+                    return callback(normalizeError);
+                }
+
+                try {
+                    const toContact = ({ name, address }) =>
+                        name ? { name, email: address } : { email: address };
+                    const recipients = [].concat(data.to || []).map(toContact);
+
+                    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+                        method: 'POST',
+                        headers: {
+                            'api-key': apiKey,
+                            'content-type': 'application/json',
+                            accept: 'application/json'
+                        },
+                        body: JSON.stringify({
+                            sender: toContact(data.from),
+                            to: recipients,
+                            subject: data.subject,
+                            textContent: data.text
+                        }),
+                        signal: AbortSignal.timeout(15000)
+                    });
+
+                    const body = await response.json().catch(() => ({}));
+
+                    if (!response.ok) {
+                        return callback(new Error(body.message || `Brevo respondio ${response.status}`));
+                    }
+
+                    callback(null, {
+                        envelope: {
+                            from: data.from.address,
+                            to: recipients.map(recipient => recipient.email)
+                        },
+                        messageId: body.messageId
+                    });
+                } catch (error) {
+                    callback(error);
+                }
+            });
+        }
+    };
+}
+
 async function sendTokenEmail(
     email,
     token,
@@ -40,44 +94,23 @@ async function sendTokenEmail(
     const url = new URL(route, config.baseUrl);
     url.searchParams.set('token', token);
 
-    let response;
+    const transporter = nodemailer.createTransport(
+        createBrevoTransport(config.apiKey)
+    );
 
     try {
-        response = await fetch('https://api.brevo.com/v3/smtp/email', {
-            method: 'POST',
-            headers: {
-                'api-key': config.apiKey,
-                'content-type': 'application/json',
-                accept: 'application/json'
+        await transporter.sendMail({
+            from: {
+                name: config.fromName,
+                address: config.fromEmail
             },
-            body: JSON.stringify({
-                sender: {
-                    name: config.fromName,
-                    email: config.fromEmail
-                },
-                to: [{ email }],
-                subject,
-                textContent: `${message}
-
-${url.href}
-
-Si no solicitaste esta accion, ignora este mensaje.`
-            }),
-            signal: AbortSignal.timeout(15000)
+            to: email,
+            subject,
+            text: `${message}\n\n${url.href}\n\nSi no solicitaste esta accion, ignora este mensaje.`
         });
     } catch (error) {
         const emailError = new Error(
             `No fue posible enviar el correo: ${error.message}`
-        );
-
-        emailError.status = 502;
-        throw emailError;
-    }
-
-    if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        const emailError = new Error(
-            `No fue posible enviar el correo: ${body.message || response.status}`
         );
 
         emailError.status = 502;
